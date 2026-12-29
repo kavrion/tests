@@ -7,7 +7,7 @@
 La matriz se ejecuta con:
 
 ```bash
-bash repos/kernel-tests/qemu/matrix-smoke.sh
+bash repos/tests/qemu/matrix-smoke.sh
 ```
 
 Pasos, en orden:
@@ -145,7 +145,7 @@ del ejecutable, así que `matrix-smoke.sh` recupera el valor exportado desde
 comando:
 
 ```bash
-BASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+BASH=0 bash repos/tests/qemu/matrix-smoke.sh
 ```
 
 `interactive-smoke.py` añade `BUSYBOX` (`0` por defecto; `1` ejecuta la
@@ -170,7 +170,7 @@ subpáginas de [03-smokes.md](03-smokes.md).
   `sandbox`) no están cableados: `matrix-smoke.sh` no lee
   `MESA`/`WAYLAND`/`SECUREBOOT`/`TPM`/`SANDBOX` y tampoco hay CI remoto.
   Ejecútalos a mano con
-  `python3 repos/kernel-tests/qemu/<script>.py esp`; `F6_SYSTEMD_SHIM=0` y
+  `python3 repos/tests/qemu/<script>.py esp`; `F6_SYSTEMD_SHIM=0` y
   `WAYLAND_SMOKE_SHIM=0` son los valores por defecto.
 - El screenshot se controla con `SCREENSHOT` y se ejecuta aparte de los smokes
   de consola.

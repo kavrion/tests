@@ -82,9 +82,9 @@ y `SERIAL_LOG`.
 **Comando.**
 
 ```bash
-python3 repos/kernel-tests/qemu/kma-smoke.py esp
-CPUS=4 TIMEOUT=40 python3 repos/kernel-tests/qemu/kma-smoke.py esp
-KMA=1 SMP=1 TIMEOUT=90 bash repos/kernel-tests/qemu/matrix-smoke.sh
+python3 repos/tests/qemu/kma-smoke.py esp
+CPUS=4 TIMEOUT=40 python3 repos/tests/qemu/kma-smoke.py esp
+KMA=1 SMP=1 TIMEOUT=90 bash repos/tests/qemu/matrix-smoke.sh
 ```
 
 **Limitaciones.** No hay descarga en caliente real con APs/SMP ni exposición de
@@ -138,8 +138,8 @@ lo omite si falta `python3` o el dispositivo.
 **Comando.**
 
 ```bash
-python3 repos/kernel-tests/qemu/iommu-smoke.py esp
-IOMMU=1 SCREENSHOT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+python3 repos/tests/qemu/iommu-smoke.py esp
+IOMMU=1 SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh
 ```
 
 **Salida.** `iommu-smoke: OK`.
@@ -466,7 +466,7 @@ loader dinámico o la closure no están integrados.
 
 `BASH` es una variable especial de bash, así que `matrix-smoke.sh` recupera el
 valor exportado desde `/proc/$$/environ`; para omitir el paso se pasa en el
-entorno del comando (`BASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh`).
+entorno del comando (`BASH=0 bash repos/tests/qemu/matrix-smoke.sh`).
 
 ## 23. PTY (`pty-smoke.py`)
 

@@ -186,7 +186,7 @@ Límites vigentes que no bloquean estos smokes:
 `matrix-smoke.sh` no define `MESA`, `WAYLAND`, `SECUREBOOT`, `TPM` ni
 `SANDBOX`; `mesa-smoke.py`, `wayland-smoke.py`, `secureboot-smoke.py`,
 `tpm-smoke.py` y `sandbox-smoke.py` se ejecutan a mano con
-`python3 repos/kernel-tests/qemu/<script>.py esp`. `f6-rootfs-smoke.py` y
+`python3 repos/tests/qemu/<script>.py esp`. `f6-rootfs-smoke.py` y
 `wayland-smoke.py` usan `F6_SYSTEMD_SHIM=0` y `WAYLAND_SMOKE_SHIM=0` por
 defecto. No hay CI remoto: la matriz y los smokes se ejecutan en local; los
 workflows solo pueden ser `workflow_dispatch` manuales y no se depende de

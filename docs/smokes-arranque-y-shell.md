@@ -17,7 +17,7 @@ sección `.kavrion` con el cpio) y `INITRD_MODE=embedded ./qemu/boot-smoke.sh
 <esp-solo-kbi>` exige `initrd: embedded size=`; `INITRD_MODE=file` cubre el
 fallback al `initramfs.cpio` externo. `qemu/kma-smoke.py` cubre KMA-M0..M3: arranca la ESP y exige `kernel: kma init=0x4b4d41`,
 `kernel: kma exit=ok`, `kernel: kma imports=ok`, `kernel: kma tampered=rejected` y `kernel: boot ok`, además de rechazar `kernel: kma error`.
-El kernel embebe los fixtures `repos/kernel-libs/kma/fixtures/*.kmod`; el smoke no necesita
+El kernel embebe los fixtures `repos/libs/kma/fixtures/*.kmod`; el smoke no necesita
 un módulo externo. La matriz lo ejecuta con `KMA=1` (con `SMP=1` usa `-smp 4`).
 
 ## Parking de APs

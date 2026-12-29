@@ -147,7 +147,7 @@ def check_dynamic_closure(driver, esp):
         return
     raise driver.Failure(
         "dynamic closure missing from {}: {} (rebuild it with "
-        "'bash repos/kernel-tests/userland/build.sh' while cache/rootfs "
+        "'bash repos/tests/userland/build.sh' while cache/rootfs "
         "exists, then run 'cargo xtask image')".format(
             cpio, ", ".join(missing)
         )

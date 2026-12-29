@@ -20,10 +20,25 @@ no usan Internet ni DNS externo. La identidad visible es X + kernel Kavrion
 `/etc/issue` `X (Kavrion)`, `/proc/version` `Kavrion version 0.1.0-kavrion
 (Kavrion) #1 Kavrion 0.1.0`, `uname -s` `Linux` por ABI).
 
-La validación local de referencia (2026-12-20) pasó
-`scripts/ci-release-matrix.sh` con **16 PASS / 0 FAIL / 7 SKIP** (pasos
-opt-in o sin rootfs F6 cacheado), dos builds reproducibles bit a bit del ISO
-online final `out/kavrion-online/kavrion-2026.12.20-x86_64.iso` (SHA-256
+Validación local de referencia (2026-12-29, extracción de semántica Linux
+residual y KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
+--test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
+`abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
+`kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
+`kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
+`cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
+--offline`, UEFI native-only `--features uefi` y `repos/packaging/tests/run.sh`
+OK; `mkxiso` no re-ejecutado tras la última oleada (785/786 previo, caso 629
+preexistente); no ejecutados smokes QEMU/libvirt/E2E, builds de ISO ni
+`xpm`/`xpkg`/`xpm-aur`. Deuda conocida del repo: `userland/compositor.rs` aún
+usa constantes DRM antiguas (fuera de los tests del workspace) y debe
+actualizarse al modelo neutral/`abi-linux`.
+
+Validación histórica (2026-12-20): `scripts/ci-release-matrix.sh` pasó con
+**16 PASS / 0 FAIL / 7 SKIP** (pasos opt-in o sin rootfs F6 cacheado), dos
+builds reproducibles bit a bit del ISO online final
+`out/kavrion-online/kavrion-2026.12.20-x86_64.iso` (SHA-256
 `82243b58d2250a49b7fc25ee6b1905a849e3af086358465d6a7964bdd640b8a0`), la
 autoinstalación E2E `core` y el E2E interactivo `full`/Hyprland (AUR real vía
 `xpm-aur`), y el arranque del disco instalado con identidad visible X + Kavrion y login

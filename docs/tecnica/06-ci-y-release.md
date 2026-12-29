@@ -15,7 +15,7 @@ local de la matriz de release es `scripts/ci-release-matrix.sh`.
 |---|---|---|
 | fmt/clippy | Validación local de cada cambio | `cargo fmt --check` y clippy host+UEFI |
 | host | Validación local de cada cambio | `cargo test --workspace --offline` |
-| packaging | Validación local de cada cambio | `bash repos/kernel-packaging/tests/run.sh` |
+| packaging | Validación local de cada cambio | `bash repos/packaging/tests/run.sh` |
 | uefi-offline | Validación local/release | `cargo xtask uefi --release --offline`; PE en `target/x86_64-unknown-uefi/release/` |
 | boot-tcg | Validación local/release | `SCREENSHOT=0 qemu/matrix-smoke.sh` con la matriz y los fixtures locales presentes |
 | boot-kvm | Validación local/release | `qemu/matrix-smoke.sh` si la máquina tiene `/dev/kvm` |

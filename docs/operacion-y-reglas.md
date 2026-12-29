@@ -19,14 +19,25 @@ matriz F0/L0 y sus criterios, en [`../ci/README.md`](../ci/README.md).
 
 ## Tests de host
 
-El workspace ejecuta su suite con `cargo test --workspace --offline`; en la
-validación local del 2026-12-20 también pasaron `cargo fmt --check`, clippy
-host+UEFI, `scripts/ci-release-matrix.sh` (16 PASS / 0 FAIL / 7 SKIP), los
-tests de `kernel-packaging` (`bash repos/kernel-packaging/tests/run.sh`, 252
-checks) y los de `mkxiso` (785 tests); la integración del helper AUR se prueba
-en el repo externo `xpm-aur`. `kernel-tests` no tiene tests de host propios:
-las pruebas de este repo son los smokes y la matriz. El recuento de tests del
-workspace cambia con cada bloque y no es un contrato de este repo.
+El workspace ejecuta su suite con `cargo test --workspace --offline`. Validación
+local de referencia (2026-12-29, extracción de semántica Linux residual y
+KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
+--test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
+`abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
+`kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
+`kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`).
+También pasaron `cargo fmt --check`, clippy host/bare-metal/UEFI,
+`cargo xtask uefi --release --offline`, UEFI native-only `--features uefi` y
+`repos/packaging/tests/run.sh`; `mkxiso/tests/test.sh` no se re-ejecutó tras la
+última oleada (última ejecución: 785 passed, 1 failed por caso 629
+preexistente, 0 skipped). No se ejecutaron smokes QEMU/libvirt/E2E, builds de
+ISO ni `xpm`/`xpkg`/`xpm-aur`; no hay VM ni build corriendo. El detalle
+histórico del 2026-12-20 (matriz 16 PASS / 0 FAIL / 7 SKIP, packaging 252
+checks, `mkxiso` 785 tests, AUR en `xpm-aur`) se conserva como referencia.
+`kernel-tests` no tiene tests de host propios: las pruebas de este repo son los
+smokes y la matriz. El recuento de tests del workspace cambia con cada bloque y
+no es un contrato de este repo.
 
 ## Validación local
 
