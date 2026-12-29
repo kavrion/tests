@@ -14,7 +14,13 @@ kernel-tests/
 ├── rust-toolchain.toml    # Toolchain 1.100.0 y targets del workspace
 ├── .gitignore             # Ignora target/, logs, userland/build/ y __pycache__/
 ├── docs/
-│   ├── README.md          # Portal, estado e inventario de smokes
+│   ├── README.md          # Portal e índice general
+│   ├── guia/              # Detalle del portal por bloques
+│   │   ├── 01-portal-y-estructura.md
+│   │   ├── 02-estado-actual.md
+│   │   ├── 03-inventario-y-matriz.md
+│   │   ├── 04-criterios-y-mapa.md
+│   │   └── 05-tests-host-y-mantenimiento.md
 │   ├── tecnica.md         # Índice de la documentación técnica
 │   ├── tecnica/           # Detalle técnico por dominio
 │   │   ├── 01-piramide-y-objetivos.md
@@ -24,6 +30,11 @@ kernel-tests/
 │   │   │   ├── 01-arranque-y-shell.md
 │   │   │   ├── 02-graficos.md
 │   │   │   ├── 03-almacenamiento-y-red.md
+│   │   │   ├── 03-almacenamiento-y-red/
+│   │   │   │   ├── 01-virtio-ext4-nvme.md
+│   │   │   │   ├── 02-overlay-y-metadatos.md
+│   │   │   │   ├── 03-red-y-particiones.md
+│   │   │   │   └── 04-9p-xpm-y-persistencia.md
 │   │   │   ├── 04-ejecucion-y-criterios.md
 │   │   │   ├── 05-red-seguridad-consola.md
 │   │   │   └── 06-wayland-mesa.md
@@ -33,10 +44,21 @@ kernel-tests/
 │   │   └── 07-proximos-pasos.md
 │   └── estructura.md      # Este documento
 ├── ci/
-│   ├── README.md          # Matriz F0/L0, requisitos, líneas serie y logs
+│   ├── README.md          # Índice de matriz F0/L0, requisitos y validación
+│   ├── docs/              # Detalle de CI por bloques
+│   │   ├── 01-matriz-f0-l0.md
+│   │   ├── 02-requisitos-y-checkout.md
+│   │   ├── 03-matriz-local-y-variables.md
+│   │   ├── 04-lineas-serie-y-screenshot.md
+│   │   └── 05-validacion-y-reglas.md
 │   └── github-actions.yml # Boceto de workflow; no está activo
 ├── qemu/
-│   ├── README.md          # Requisitos de QEMU/OVMF y detalle de los smokes
+│   ├── README.md          # Índice de requisitos de QEMU/OVMF y smokes
+│   ├── docs/              # Detalle de QEMU por bloques
+│   │   ├── 01-requisitos-y-laboratorio.md
+│   │   ├── 02-smokes.md
+│   │   ├── 03-uso-y-variables.md
+│   │   └── 04-f6-y-libvirt.md
 │   ├── boot-smoke.sh      # Arranque UEFI y patrones serie mínimos (KBI/fichero)
 │   ├── build-kbi.sh       # PE + sección .kavrion con objcopy (KBI)
 │   ├── kbi-smoke.sh       # KBI embebido: construye y arranca una ESP solo-KBI
@@ -97,7 +119,13 @@ kernel-tests/
 │   ├── tls-smoke.py       # TLS verificado con CA local y CA incorrecta
 │   └── __pycache__/       # Generado por Python; ignorado
 └── userland/
-    ├── README.md          # Fixtures, ELF, ABI, build.sh y stack SysV
+    ├── README.md          # Índice de fixtures, ELF, ABI y build.sh
+    ├── docs/              # Detalle de userland por bloques
+    │   ├── 01-contenido-y-build.md
+    │   ├── 02-abi-syscalls.md
+    │   ├── 03-shell-y-fixtures.md
+    │   ├── 04-red-pty-pthread-busybox.md
+    │   └── 05-stack-kernel-verificacion.md
     ├── build.sh           # Compila los .rs, crea el cpio y lo verifica
     ├── user.ld            # Linker script: entry 0x400000, R-X y RW, .bss
     ├── user-compositor.ld # Linker script F4.3: + arena NOBITS en ventana alta
@@ -143,14 +171,20 @@ kernel-tests/
 | Archivo | Responsabilidad |
 |---|---|
 | `README.md` | Índice del repositorio; el contenido vive en `docs/`. |
-| `docs/README.md` | Portal: estado resumido, inventario de smokes y orden recomendado de lectura/ejecución. |
+| `docs/README.md` | Portal e índice general: enlaces a las guías, al detalle técnico y al mapa de código. |
+| `docs/guia/01-portal-y-estructura.md` | Qué hay en `docs/`, páginas de dominio, estructura de la documentación técnica y orden recomendado. |
+| `docs/guia/02-estado-actual.md` | Estado vigente, validación local de referencia e histórica y tabla de áreas/estado. |
+| `docs/guia/03-inventario-y-matriz.md` | Inventario de fixtures y smokes y funcionamiento de `matrix-smoke.sh`. |
+| `docs/guia/04-criterios-y-mapa.md` | Criterios de aceptación verdes y mapa orientado a tareas. |
+| `docs/guia/05-tests-host-y-mantenimiento.md` | Tests de host y build, límites y deuda, próximos pasos y mantenimiento del portal. |
 | `docs/tecnica.md` | Índice de la documentación técnica: tabla archivo -> contenido y orden de lectura. |
 | `docs/tecnica/01-piramide-y-objetivos.md` | Propósito, estado, pirámide de pruebas y criterios generales. |
 | `docs/tecnica/02-qemu-y-sesiones.md` | QEMU/OVMF, arranque, driver de consola y depuración. |
 | `docs/tecnica/03-smokes.md` | Índice del catálogo de fixtures y smokes y regla de lectura. |
 | `docs/tecnica/03-smokes/01-arranque-y-shell.md` | Arranque UEFI/KBI/KMA, parking de APs, shell, ash, señales, poll, preempt, FPU, memoria de usuario, filemap, job control, loader dinámico, bash, PTY y pthread. |
 | `docs/tecnica/03-smokes/02-graficos.md` | DRM, virtio-gpu, compositor, virtio-input y screenshot. |
-| `docs/tecnica/03-smokes/03-almacenamiento-y-red.md` | virtio-blk/rng, ext4, overlay, metadatos, particiones, red, 9p, `xpm` y persistencia. |
+| `docs/tecnica/03-smokes/03-almacenamiento-y-red.md` | Índice del bloque de almacenamiento, metadatos y red; el detalle está en `docs/tecnica/03-smokes/03-almacenamiento-y-red/`. |
+| `docs/tecnica/03-smokes/03-almacenamiento-y-red/` | Subpáginas: `01-virtio-ext4-nvme.md` (virtio-blk/rng, ext4 RO/RW, NVMe), `02-overlay-y-metadatos.md` (overlay, fsmeta, fsat, xattrflock, mknod), `03-red-y-particiones.md` (net, tcp, e1000e, partition) y `04-9p-xpm-y-persistencia.md` (9p, xpm local, xpm-net, persistencia). |
 | `docs/tecnica/03-smokes/04-ejecucion-y-criterios.md` | Tabla resumen de smokes y empaquetado de fixtures. |
 | `docs/tecnica/03-smokes/05-red-seguridad-consola.md` | Red avanzada, GPG, TLS, `xpm-aur`, fbcon, Secure Boot y TPM firmware. |
 | `docs/tecnica/03-smokes/06-wayland-mesa.md` | Laboratorio F6 (`cache/f6`), `mesa-smoke.py`, `wayland-smoke.py`, resultados actuales (pasan sin shim) y wiring manual en la matriz. |
@@ -167,7 +201,8 @@ kernel-tests/
 
 | Archivo | Responsabilidad |
 |---|---|
-| `ci/README.md` | Matriz F0/L0 ejecutable: comandos, criterios, requisitos, variables, líneas serie esperadas, logs y criterio de merge. |
+| `ci/README.md` | Índice de la matriz F0/L0 y de la validación local; el detalle está en `ci/docs/`. |
+| `ci/docs/` | Subpáginas: `01-matriz-f0-l0.md` (matriz y criterios), `02-requisitos-y-checkout.md` (requisitos y checkout limpio), `03-matriz-local-y-variables.md` (matriz local, release y variables), `04-lineas-serie-y-screenshot.md` (líneas serie, interactivo y screenshot) y `05-validacion-y-reglas.md` (validación, fixtures, futuro y reglas). |
 | `ci/github-actions.yml` | Boceto histórico de workflow (fmt, clippy, test, UEFI offline, boot TCG, screenshot). No está activo ni se usa: no hay CI remoto y toda la validación se ejecuta en local; si se conserva algún workflow, queda limitado a `workflow_dispatch` manual. |
 
 `ci/` no contiene lógica de prueba: documenta y orquesta lo que ya existe en
@@ -177,6 +212,8 @@ kernel-tests/
 
 | Archivo | Responsabilidad |
 |---|---|
+| `qemu/README.md` | Índice de requisitos de QEMU/OVMF, smokes, uso, variables y F6/libvirt; el detalle está en `qemu/docs/`. |
+| `qemu/docs/` | Subpáginas: `01-requisitos-y-laboratorio.md`, `02-smokes.md`, `03-uso-y-variables.md` y `04-f6-y-libvirt.md`. |
 | `boot-smoke.sh` | Acepta un directorio ESP (incluida una ESP solo-KBI) o una imagen de disco; arranca QEMU/OVMF (`CPUS=1`, `ACCEL=tcg` por defecto) y exige `kernel: boot ok`, `kernel: cpu ok`, `kernel: syscall ok`, `kernel: framebuffer `, `kernel: memory free_mib=`, `kernel: paging root=`, `kernel: paging active`, `kernel: acpi madt cpus=`, `kernel: acpi fadt ok`, `kernel: apic ok`, `kernel: ap parked=`, `kernel: timer ok`, `kernel: timer post-cr3`, `kernel: processes ok`, `kernel: entering userland` y `kernel> `. Con `INITRD_MODE=embedded` exige además `initrd: embedded size=` y `kernel: initrd len=`; con `INITRD_MODE=file`, `initrd: file size=` y `kernel: initrd len=`. `kernel: acpi rsdp=` y `kernel: acpi mcfg entries=` son informativos y no se exigen. |
 | `build-kbi.sh` | Construye un KBI: valida el PE de entrada, calcula `ImageBase + align_up(SizeOfImage, SectionAlignment)`, ejecuta `objcopy --add-section .kavrion.initrd=... --set-section-flags ... --change-section-vma ...` y comprueba `.kavrion` y `Subsystem = EFI application` en la salida. No forma parte de `matrix-smoke.sh`: se usa antes de un `boot-smoke.sh` con `INITRD_MODE=embedded`. |
 | `kbi-smoke.sh` | Construye un KBI con `build-kbi.sh` y arranca una ESP que solo lleva `EFI/BOOT/BOOTX64.EFI`, exigiendo el initrd embebido; la matriz lo ejecuta con `KBI=1` y `KBI=0` lo omite. |
@@ -279,7 +316,8 @@ Los smokes de consola comparten el driver de `interactive-smoke.py` mediante
 | `user.ld` | Script de enlace: base `0x400000`, `ENTRY(_start)`, `PT_LOAD` R-X y RW, `.bss` al final del segmento RW. |
 | `build.sh` | Compila `kernel-gfx` como rlib no_std y los fixtures `hello`, `shell`, `echo`, `spin`, `fpu`, `sig`, `polltest`, `highmem`, `filemap`, `fsat`, `xattrflock`, `mknod`, `sandbox`, `ext4rw`, `net`, `tcp`, `tcp-server`, `drm`, `input`, `job`, `pty`, `ptyjob` y `compositor` (este último si hay rlib); si hay `gcc`/`cc` y `cache/rootfs`, compila `pthread.c -O2 -pthread`, lo empaqueta como `usr/bin/pthread` y valida su intérprete/`NEEDED`; copia la closure dinámica mínima de `cache/rootfs` (hello-dyn y bash/coreutils) si existe; si existe `cache/xpm/xpm-local`, copia el binario, las bibliotecas, el `.xp` y `xpm-local.sh` a `/usr/opt/xpm` (no copia `xpm-net.sh` ni `xpm-aur.sh`/`gpg-smoke.sh`/`tls-smoke.sh`, que inyectan sus smokes); crea el staging, copia `bin/ext4rw` y empaqueta `newc` con `bsdcpio`/`cpio`, verificando entry, segmentos y contenido (la lista comprobada incluye `bin/fsat`, `bin/xattrflock`, `bin/mknod`, `bin/sandbox`, `usr/bin/sandbox`, `bin/net`, `bin/tcp`, `bin/tcp-server`, `bin/drm`, `bin/input`, `bin/job`, `bin/pty`, `bin/ptyjob` y `bin/compositor` cuando hay rlib; `bin/ext4rw` se copia aunque no figure en la lista de comprobación del cpio). |
 | `build/` | Salida generada: `.elf` (incluidos `fsat.elf`, `xattrflock.elf`, `mknod.elf`, `sandbox.elf`, `ext4rw.elf`, `net.elf`, `tcp.elf`, `tcp-server.elf`, `drm.elf`, `input.elf`, `compositor.elf`, `job.elf`, `pty.elf` y `ptyjob.elf`), `initramfs.cpio`, `initramfs-root/`, la closure de `cache/rootfs` (hello-dyn y bash/coreutils), el bundle `cache/xpm/xpm-local` en `usr/opt/xpm` y, si existe, `busybox`. Ignorado por git. |
-| `README.md` | Contrato de los fixtures: layout ELF, ABI de syscalls, builtins, stack inicial y verificación manual. |
+| `README.md` | Índice del contrato de los fixtures; el detalle está en `userland/docs/`. |
+| `docs/` | Subpáginas: `01-contenido-y-build.md` (contenido, requisitos, build, compositor y ELF), `02-abi-syscalls.md` (ABI y `int 0x80`), `03-shell-y-fixtures.md` (builtins y fixtures de ejecución), `04-red-pty-pthread-busybox.md` (red, PTY, pthread, busybox y filesystem) y `05-stack-kernel-verificacion.md` (stack, kernel, verificación, limpieza y aviso). |
 
 `build/busybox` es un fixture opcional que el usuario deja manualmente. No se
 descarga ni se versiona; `build.sh` lo copia a `bin/busybox` y crea los 36
@@ -347,10 +385,11 @@ temporal.
    `userland/` (ver abajo) y actualiza su README.
 4. Regístralo en `qemu/matrix-smoke.sh` con una variable de omisión
    (`<NOMBRE>=1` por defecto, `0` lo omite), el mismo `TIMEOUT` y `ACCEL=tcg`;
-   actualiza `qemu/README.md`, el índice `docs/README.md`, `docs/tecnica.md`,
-   el índice `docs/tecnica/03-smokes.md`, la subpágina correspondiente de
-   `docs/tecnica/03-smokes/`, `userland/README.md` (si trae fixture) y la tabla
-   de `ci/README.md`.
+   actualiza `qemu/README.md` y su subpágina en `qemu/docs/`, el índice
+   `docs/README.md` y `docs/guia/`, `docs/tecnica.md`, el índice
+   `docs/tecnica/03-smokes.md`, la subpágina correspondiente de
+   `docs/tecnica/03-smokes/`, `userland/README.md` y `userland/docs/` (si trae
+   fixture) y la tabla de `ci/README.md`/`ci/docs/`.
    `job-smoke.py` y `ptyjob-smoke.py` son los ejemplos F2.1:
    `job` usa `/bin/job` y `ptyjob` hace preflight del cpio. `ext4-smoke.py` es
    el ejemplo F3 que comprueba `mkfs.ext4` y sale con 0 si falta;
@@ -400,7 +439,8 @@ temporal.
    a la copia del staging (`init` o `bin/<nombre>`) y a la verificación del
    cpio.
 3. Si el fixture debe ejecutarse desde la shell, añade el builtin o el argv
-   correspondiente en `shell.rs` y actualiza `userland/README.md`.
+   correspondiente en `shell.rs` y actualiza `userland/README.md` y su
+   subpágina en `userland/docs/`.
 4. Añade o amplía el smoke de `qemu/` que lo ejercita; no lo pruebes solo con
    inspección manual.
 
@@ -412,13 +452,14 @@ temporal.
 2. Añade la entrada ejecutable equivalente a la lista `/bin` del kernel
    (`src/vfs/`, fuera de este repo) para que `ash` la resuelva con `stat`.
 3. Ejercítalo desde un smoke con `bb <applet>` o desde `bb sh`, y actualiza
-   `userland/README.md` si cambia el contrato del fixture.
+   `userland/README.md`/`userland/docs/` si cambia el contrato del fixture.
 
 ### Una línea serie obligatoria nueva
 
 Actualiza la lista de patrones de `qemu/boot-smoke.sh`, la tabla de líneas de
-`ci/README.md` y el ejemplo de salida del README si cambia el contrato. No
-hagas que un patrón informativo rompa el smoke sin documentarlo.
+`ci/docs/04-lineas-serie-y-screenshot.md` y el ejemplo de salida del README si
+cambia el contrato. No hagas que un patrón informativo rompa el smoke sin
+documentarlo.
 
 ### CI
 
@@ -427,7 +468,8 @@ No hay CI remoto: toda la matriz y las verificaciones se ejecutan en local.
 histórico no activo; no debe copiarse ni crearse workflows que se disparen
 solos. Si se conserva un workflow, queda limitado a `workflow_dispatch` manual y
 no se usa como gate ni como dependencia. Un paso nuevo se documenta en
-`ci/README.md`, `docs/README.md` y el ejecutor local; respeta Rust 1.100.0,
+`ci/README.md`/`ci/docs/`, `docs/README.md`/`docs/guia/` y el ejecutor local;
+respeta Rust 1.100.0,
 build offline, QEMU/OVMF, `python3` y ausencia de red externa salvo el job
 explícito de pacman. Los smokes `net`/`tcp` usan la red user-mode local de QEMU
 y puertos del host (sin Internet ni DNS externo).
@@ -472,5 +514,5 @@ y puertos del host (sin Internet ni DNS externo).
 | `/tmp/kernel-*.log`, `/tmp/kernel-screenshot.*` | Smokes y `cargo xtask screenshot` | Temporales del sistema; no forman parte del repo. |
 
 Si un artefacto nuevo debe conservarse para depuración, documéntalo en
-`ci/README.md` y añade el patrón a `.gitignore`; no lo dejes como archivo
-versionado.
+`ci/README.md`/`ci/docs/` y añade el patrón a `.gitignore`; no lo dejes como
+archivo versionado.

@@ -2,7 +2,8 @@
 
 Reglas de los tests, recuento de tests de host y validación local. El mapa de
 código y las reglas de extensión están en [`estructura.md`](estructura.md); la
-matriz F0/L0 y sus criterios, en [`../ci/README.md`](../ci/README.md).
+matriz F0/L0 y sus criterios, en [`../ci/README.md`](../ci/README.md) y
+[`../ci/docs/01-matriz-f0-l0.md`](../ci/docs/01-matriz-f0-l0.md).
 
 ## Reglas
 
@@ -42,9 +43,13 @@ no es un contrato de este repo.
 ## Validación local
 
 La matriz F0/L0, los requisitos de OVMF/QEMU, las líneas serie esperadas y los
-criterios están documentados en `ci/README.md`. La validación local de
-referencia es del 2026-12-20 (matriz 16 PASS / 0 FAIL / 7 SKIP, ISO online
-reproducible bit a bit y E2E de instalación `core`/`full`+Hyprland); el detalle
-histórico de la validación offline del 2026-12-17 está en `docs/README.md` §2.
+criterios están documentados en `ci/README.md` y `ci/docs/`. La validación local de
+referencia vigente es del 2026-12-29 (suite de host 3006 passed/0 failed/1
+ignored, fmt/clippy host/bare-metal/UEFI, UEFI offline y packaging OK; sin
+reejecutar smokes QEMU/libvirt/E2E, ISO, `mkxiso` ni `xpm`/`xpkg`/`xpm-aur`).
+El detalle histórico del 2026-12-20 (matriz 16 PASS / 0 FAIL / 7 SKIP, ISO
+online reproducible bit a bit y E2E de instalación `core`/`full`+Hyprland) y de
+la validación offline del 2026-12-17 está en
+[`guia/02-estado-actual.md`](guia/02-estado-actual.md) §2.
 `ci/github-actions.yml` es un boceto histórico no activo; no hay CI remoto ni
 runners hospedados.

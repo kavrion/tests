@@ -5,6 +5,9 @@ consola y shell, ABI, red virtual, almacenamiento, paquetes `xpm`, gráficos
 e2e y laboratorio de hardware. No es un crate del workspace: se ejecuta con
 scripts de `qemu/` y `python3`.
 
+Los cambios están commiteados y mergeados a `main`/`dev`; el árbol de trabajo
+está limpio.
+
 **Estado:** F0 completo; aceptación F1; F2.1 cerrado; Bloques 3, 4, 6 y 7
 integrados; F3.1-a/b/c, F3.2, F3.2-a/b, F3.3-a/b/c y F3.4 cerrados; ext4 RW
 acotado, **NVMe real sobre QEMU (F5)** validado con `NVME=1`, el fallback
@@ -45,14 +48,15 @@ autoinstalación E2E `core` y el E2E interactivo `full`/Hyprland (AUR real vía
 `x`/`kavrion`; la validación histórica offline (2026-12-17) llegó a
 `Multi-User System` en ~28 s. La serie de login `serial-getty@ttyS0` quedó
 verificada con sonda el 2026-12-14. El detalle y los pendientes están en
-[`docs/README.md`](docs/README.md) §2 y §8. No hay CI remoto: todo se ejecuta
-en local.
+[`docs/guia/02-estado-actual.md`](docs/guia/02-estado-actual.md) y
+[`docs/guia/05-tests-host-y-mantenimiento.md`](docs/guia/05-tests-host-y-mantenimiento.md).
+No hay CI remoto: todo se ejecuta en local.
 
 ## Documentación
 
 | Página | Qué contiene |
 |---|---|
-| [`docs/README.md`](docs/README.md) | Índice, estado y por dónde empezar; portal de documentación. |
+| [`docs/README.md`](docs/README.md) | Portal e índice general; el detalle está dividido en [`docs/guia/`](docs/guia/). |
 | [`docs/proposito-y-estado.md`](docs/proposito-y-estado.md) | Propósito, encaje en el workspace, niveles L0-L4 y estado detallado. |
 | [`docs/smokes-arranque-y-shell.md`](docs/smokes-arranque-y-shell.md) | Arranque UEFI/KBI/KMA, inventario ACPI/DMAR, shell, busybox, ash, señales, poll, preempt, FPU, memoria de usuario, loader dinámico, bash, PTY, job control y pthread. |
 | [`docs/smokes-graficos.md`](docs/smokes-graficos.md) | fbcon, DRM de memoria, virtio-gpu, virtio-input, fallback xHCI y compositor. |
@@ -70,8 +74,8 @@ Documentación canónica:
 |---|---|
 | [`docs/tecnica.md`](docs/tecnica.md) | Índice de la documentación técnica (pirámide, QEMU, smokes, matriz, ABI, CI y release); el detalle por dominio está en [`docs/tecnica/`](docs/tecnica/). |
 | [`docs/estructura.md`](docs/estructura.md) | Árbol, responsabilidad de cada archivo, dónde añadir smokes/fixtures y qué no debe entrar. |
-| [`qemu/README.md`](qemu/README.md) | Requisitos de QEMU/OVMF y detalle de cada smoke. |
-| [`userland/README.md`](userland/README.md) | Fixtures, layout ELF, ABI de syscalls y `build.sh`. |
-| [`ci/README.md`](ci/README.md) | Matriz F0/L0, requisitos, líneas serie y validación local (sin CI remoto). |
+| [`qemu/README.md`](qemu/README.md) | Índice de requisitos de QEMU/OVMF y catálogo de smokes; detalle en [`qemu/docs/`](qemu/docs/). |
+| [`userland/README.md`](userland/README.md) | Índice de fixtures, layout ELF, ABI de syscalls y `build.sh`; detalle en [`userland/docs/`](userland/docs/). |
+| [`ci/README.md`](ci/README.md) | Índice de la matriz F0/L0, requisitos, líneas serie y validación local; detalle en [`ci/docs/`](ci/docs/). |
 
 **Licencia:** doble, GPL-3.0-or-later o comercial Kavrion - X - Xscriptor; véase [`docs/licencia.md`](docs/licencia.md) y [`COMMERCIAL.md`](COMMERCIAL.md).
