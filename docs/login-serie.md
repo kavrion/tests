@@ -124,7 +124,7 @@ Binarios y librerías:
 
 ## 3. Cobertura de XTGETTCAP en modo no-contenedor
 
-Revisado `repos/kernel-tests/qemu/f6-rootfs-smoke.py`:
+Revisado `repos/tests/qemu/f6-rootfs-smoke.py`:
 
 - `F6_SYSTEMD_NOCONTAINER=1` implica `SYSTEMD_MODE=1` sin insertar
   `container=docker`.
@@ -149,7 +149,7 @@ Comando exacto para validar el arranque no-contenedor actual (sin login):
 source scripts/env.sh
 F6_SYSTEMD_NOCONTAINER=1 ROOTFS_BUS=virtio TIMEOUT=300 ACCEL=kvm \
   F6_SYSTEMD_XTGETTCAP=auto \
-  python3 repos/kernel-tests/qemu/f6-rootfs-smoke.py esp
+  python3 repos/tests/qemu/f6-rootfs-smoke.py esp
 ```
 
 Comando exacto para la fase de getty/login no-contenedor (fuerza XTGETTCAP y
@@ -161,7 +161,7 @@ source scripts/env.sh
 F6_SYSTEMD_NOCONTAINER=1 F6_SYSTEMD_XTGETTCAP=1 F6_SYSTEMD_TERM=dumb \
   F6_SYSTEMD_MARKER="F6-LAB-READY" ROOTFS_BUS=virtio TIMEOUT=300 ACCEL=kvm \
   SERIAL_LOG=cache/f6/logs/f6-login-serial.log \
-  python3 repos/kernel-tests/qemu/f6-rootfs-smoke.py esp
+  python3 repos/tests/qemu/f6-rootfs-smoke.py esp
 ```
 
 Para una prueba interactiva equivalente desde la raíz del workspace, con la ESP
@@ -172,7 +172,7 @@ source scripts/env.sh
 F6_SYSTEMD_NOCONTAINER=1 F6_SYSTEMD_XTGETTCAP=1 F6_SYSTEMD_TERM=dumb \
   F6_SYSTEMD_MARKER="F6-LAB-READY" ROOTFS_BUS=virtio TIMEOUT=300 ACCEL=kvm \
   SERIAL_LOG=cache/f6/logs/f6-login-serial.log \
-  python3 repos/kernel-tests/qemu/f6-rootfs-smoke.py esp
+  python3 repos/tests/qemu/f6-rootfs-smoke.py esp
 # En la consola serie, tras F6-LAB-READY, esperar el prompt de login/root y
 # enviar comandos con marcador indirecto:
 #   echo F6-LOGIN-$(echo OK)
@@ -252,5 +252,5 @@ Comando de referencia para el smoke contenedor (sin login, solo arranque):
 source scripts/env.sh
 cargo xtask image --release --offline
 F6_SYSTEMD=1 ROOTFS_BUS=virtio TIMEOUT=300 ACCEL=kvm \
-  python3 repos/kernel-tests/qemu/f6-rootfs-smoke.py esp
+  python3 repos/tests/qemu/f6-rootfs-smoke.py esp
 ```

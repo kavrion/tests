@@ -156,7 +156,7 @@ def check_pthread_closure(driver, esp):
         return
     raise driver.Failure(
         "pthread closure missing from {}: {} (rebuild it with "
-        "'bash repos/kernel-tests/userland/build.sh' with gcc/cc and "
+        "'bash repos/tests/userland/build.sh' with gcc/cc and "
         "cache/rootfs present, then run 'cargo xtask image')".format(
             cpio, ", ".join(missing)
         )

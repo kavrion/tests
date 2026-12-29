@@ -19,206 +19,206 @@ cargo xtask screenshot
 # + fsmeta + fsat + xattrflock + mknod + dhcp + net + tcp + e1000e (opcional)
 # + tcp-server + 9p + persist + xpm + xpm-net + xpm-aur + gpg + tls + job +
 # dyn + bash + pty + ptyjob + pthread + screenshot
-bash repos/kernel-tests/qemu/matrix-smoke.sh
+bash repos/tests/qemu/matrix-smoke.sh
 
 # Solo el smoke, sin screenshot
-SCREENSHOT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh
 
 # Matriz focalizada con VT-d/IR, NVMe, xHCI, e1000e y AML
 SMP=1 KMA=1 NVME=1 XHCI=1 E1000E=1 IOMMU=1 IOMMU_IR=1 AML=1 SCREENSHOT=0 \
-  bash repos/kernel-tests/qemu/matrix-smoke.sh
+  bash repos/tests/qemu/matrix-smoke.sh
 
 # Smoke de arranque KBI embebido y KMA
-./repos/kernel-tests/qemu/kbi-smoke.sh esp
-python3 repos/kernel-tests/qemu/kma-smoke.py esp
-python3 repos/kernel-tests/qemu/smp-park-smoke.py esp
-python3 repos/kernel-tests/qemu/f6-rootfs-smoke.py esp
+./repos/tests/qemu/kbi-smoke.sh esp
+python3 repos/tests/qemu/kma-smoke.py esp
+python3 repos/tests/qemu/smp-park-smoke.py esp
+python3 repos/tests/qemu/f6-rootfs-smoke.py esp
 
 # Solo el smoke de la consola de framebuffer (F4.0 preview)
-python3 repos/kernel-tests/qemu/fbcon-smoke.py
+python3 repos/tests/qemu/fbcon-smoke.py
 
 # DRM de memoria, virtio-gpu moderno, input y fallback xHCI
-python3 repos/kernel-tests/qemu/drm-smoke.py esp
-python3 repos/kernel-tests/qemu/gpu-smoke.py esp
-python3 repos/kernel-tests/qemu/input-smoke.py esp
-XHCI=1 python3 repos/kernel-tests/qemu/xhci-input-smoke.py esp
-python3 repos/kernel-tests/qemu/ps2-tui-smoke.py out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso
+python3 repos/tests/qemu/drm-smoke.py esp
+python3 repos/tests/qemu/gpu-smoke.py esp
+python3 repos/tests/qemu/input-smoke.py esp
+XHCI=1 python3 repos/tests/qemu/xhci-input-smoke.py esp
+python3 repos/tests/qemu/ps2-tui-smoke.py out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso
 
 # Solo el compositor F4.3 (kernel-gfx sobre dumb buffer + ADDFB2/SETCRTC/flip)
-python3 repos/kernel-tests/qemu/compositor-smoke.py
+python3 repos/tests/qemu/compositor-smoke.py
 
 # Solo el smoke virtio legacy (disco temporal de 1 MiB + virtio-rng)
-python3 repos/kernel-tests/qemu/virtio-smoke.py
+python3 repos/tests/qemu/virtio-smoke.py
 
 # Solo el smoke ext4 read-only (imagen real de 16 MiB con mkfs.ext4)
-python3 repos/kernel-tests/qemu/ext4-smoke.py
+python3 repos/tests/qemu/ext4-smoke.py
 
 # Solo el smoke ext4 read-write (fixture ext4rw + verificación con debugfs/e2fsck)
-python3 repos/kernel-tests/qemu/ext4-rw-smoke.py
+python3 repos/tests/qemu/ext4-rw-smoke.py
 
 # Solo el smoke MBR/GPT de la primera partición (imágenes de 32 MiB sin loop)
-python3 repos/kernel-tests/qemu/partition-smoke.py
+python3 repos/tests/qemu/partition-smoke.py
 
 # NVMe real (requiere mkfs.ext4 y QEMU con nvme) y AML/poweroff
-python3 repos/kernel-tests/qemu/nvme-smoke.py esp
-python3 repos/kernel-tests/qemu/aml-poweroff-smoke.py esp
+python3 repos/tests/qemu/nvme-smoke.py esp
+python3 repos/tests/qemu/aml-poweroff-smoke.py esp
 
 # Solo el smoke de la demo overlay (lower, copy-up, whiteout, hard link, rename
 # y xattrs; necesita busybox con setfattr)
-python3 repos/kernel-tests/qemu/overlay-smoke.py
+python3 repos/tests/qemu/overlay-smoke.py
 
 # Solo el smoke de metadatos locales F3.1-a (symlink, hard link, rename,
 # chmod, chown y utimensat; necesita busybox con applets)
-python3 repos/kernel-tests/qemu/fsmeta-smoke.py
+python3 repos/tests/qemu/fsmeta-smoke.py
 
 # Solo el smoke de `*at` con dirfd real (F3.1-b)
-python3 repos/kernel-tests/qemu/fsat-smoke.py
+python3 repos/tests/qemu/fsat-smoke.py
 
 # Solo el smoke de xattrs y flock (F3.1-b)
-python3 repos/kernel-tests/qemu/xattrflock-smoke.py
+python3 repos/tests/qemu/xattrflock-smoke.py
 
 # Solo el smoke de mknod/FIFO (F3.1-c)
-python3 repos/kernel-tests/qemu/mknod-smoke.py
+python3 repos/tests/qemu/mknod-smoke.py
 
 # Solo el smoke DHCP del arranque (lease de QEMU user-mode y resolv.conf)
-python3 repos/kernel-tests/qemu/dhcp-smoke.py
+python3 repos/tests/qemu/dhcp-smoke.py
 
 # Fallback estático forzado (sin DHCP; exige kernel: dhcp fallback static)
-DHCP_FALLBACK=1 python3 repos/kernel-tests/qemu/dhcp-smoke.py
+DHCP_FALLBACK=1 python3 repos/tests/qemu/dhcp-smoke.py
 
 # Solo el smoke UDP (F3.2; socket, bind, sendto/recvfrom ping/pong; puerto
 # 45678 libre en el host)
-python3 repos/kernel-tests/qemu/net-smoke.py
+python3 repos/tests/qemu/net-smoke.py
 
 # Solo el smoke TCP cliente (F3.2; connect, write/read ping/pong; puerto
 # 45679 libre en el host)
-python3 repos/kernel-tests/qemu/tcp-smoke.py
+python3 repos/tests/qemu/tcp-smoke.py
 
 # Solo el fallback e1000e sin virtio-net (MAC/link/DHCP/resolv.conf + UDP)
-python3 repos/kernel-tests/qemu/e1000e-smoke.py
+python3 repos/tests/qemu/e1000e-smoke.py
 
 # Solo el inventario ACPI/DMAR y VT-d (q35 con y sin -device intel-iommu)
-python3 repos/kernel-tests/qemu/iommu-smoke.py esp
-IOMMU=1 python3 repos/kernel-tests/qemu/iommu-ir-smoke.py esp
+python3 repos/tests/qemu/iommu-smoke.py esp
+IOMMU=1 python3 repos/tests/qemu/iommu-ir-smoke.py esp
 
 # Solo el smoke TCP servidor pasivo (bind/listen/accept y hostfwd; puerto
 # 45682 libre en el host)
-python3 repos/kernel-tests/qemu/tcp-server-smoke.py esp
+python3 repos/tests/qemu/tcp-server-smoke.py esp
 
 # Solo el smoke 9p read-write (F3.3-b/F3.3-c; share host0 en /host)
-python3 repos/kernel-tests/qemu/9p-smoke.py
+python3 repos/tests/qemu/9p-smoke.py
 
 # Solo el smoke de overlay persistente sobre 9p (F3.4; dos arranques, /persist)
-python3 repos/kernel-tests/qemu/persist-smoke.py
+python3 repos/tests/qemu/persist-smoke.py
 
 # Solo el smoke de instalación local de xpm (F3.4; requiere cache/xpm/xpm-local)
-python3 repos/kernel-tests/qemu/xpm-smoke.py
+python3 repos/tests/qemu/xpm-smoke.py
 
 # Solo el smoke de sincronización/búsqueda/instalación HTTP de xpm (F3.2-a/b;
 # requiere cache/xpm/xpm-local, busybox y el puerto 45680 libre)
-python3 repos/kernel-tests/qemu/xpm-net-smoke.py esp
+python3 repos/tests/qemu/xpm-net-smoke.py esp
 
 # xpm-aur tier 0, firmas GPG y TLS verificado (fixtures locales)
-python3 repos/kernel-tests/qemu/xpm-aur-smoke.py esp
-python3 repos/kernel-tests/qemu/gpg-smoke.py esp
-python3 repos/kernel-tests/qemu/tls-smoke.py esp
+python3 repos/tests/qemu/xpm-aur-smoke.py esp
+python3 repos/tests/qemu/gpg-smoke.py esp
+python3 repos/tests/qemu/tls-smoke.py esp
 
 # Laboratorio F6, Mesa/Wayland, Secure Boot/TPM y sandbox (manuales)
-python3 repos/kernel-tests/qemu/f6-rootfs-smoke.py esp
-python3 repos/kernel-tests/qemu/mesa-smoke.py esp
-python3 repos/kernel-tests/qemu/wayland-smoke.py esp
-python3 repos/kernel-tests/qemu/secureboot-smoke.py esp
-python3 repos/kernel-tests/qemu/tpm-smoke.py esp
-python3 repos/kernel-tests/qemu/sandbox-smoke.py esp
+python3 repos/tests/qemu/f6-rootfs-smoke.py esp
+python3 repos/tests/qemu/mesa-smoke.py esp
+python3 repos/tests/qemu/wayland-smoke.py esp
+python3 repos/tests/qemu/secureboot-smoke.py esp
+python3 repos/tests/qemu/tpm-smoke.py esp
+python3 repos/tests/qemu/sandbox-smoke.py esp
 
 # Solo el smoke interactivo (espera el prompt y ejecuta comandos por serie)
-python3 repos/kernel-tests/qemu/interactive-smoke.py
+python3 repos/tests/qemu/interactive-smoke.py
 
 # Smoke interactivo con el fixture busybox y log serie completo
 BUSYBOX=1 SERIAL_LOG=/tmp/kernel-interactive.log \
-    python3 repos/kernel-tests/qemu/interactive-smoke.py
+    python3 repos/tests/qemu/interactive-smoke.py
 
 # Solo el smoke ash interactivo (se omite si falta el fixture busybox)
-python3 repos/kernel-tests/qemu/ash-smoke.py
+python3 repos/tests/qemu/ash-smoke.py
 
 # Solo el smoke de señales y Ctrl-C (necesita busybox en la ESP)
-python3 repos/kernel-tests/qemu/signal-smoke.py
+python3 repos/tests/qemu/signal-smoke.py
 
 # Solo el smoke de poll/epoll con bloqueo
-python3 repos/kernel-tests/qemu/poll-smoke.py
+python3 repos/tests/qemu/poll-smoke.py
 
 # Solo el smoke de preempción por timer
-python3 repos/kernel-tests/qemu/preempt-smoke.py
+python3 repos/tests/qemu/preempt-smoke.py
 
 # Solo el smoke de estado FPU/SSE2 por tarea
-python3 repos/kernel-tests/qemu/fpu-smoke.py
+python3 repos/tests/qemu/fpu-smoke.py
 
 # Solo el smoke de la región alta de usuario (mmap/mprotect/munmap + SIGSEGV)
-python3 repos/kernel-tests/qemu/high-smoke.py
+python3 repos/tests/qemu/high-smoke.py
 
 # Solo el smoke de mmap file-backed (tmpfs + CpioFs y pins compartidos)
-python3 repos/kernel-tests/qemu/filemap-smoke.py
+python3 repos/tests/qemu/filemap-smoke.py
 
 # Solo el smoke de stop/continue (SIGSTOP/SIGCONT/WUNTRACED/WCONTINUED)
-python3 repos/kernel-tests/qemu/job-smoke.py
+python3 repos/tests/qemu/job-smoke.py
 
 # Solo el smoke dinámico (hello-dyn + ld.so; requiere el loader del Bloque 3)
-python3 repos/kernel-tests/qemu/dyn-smoke.py
+python3 repos/tests/qemu/dyn-smoke.py
 
 # Solo el smoke de bash/coreutils dinámicos (requiere el Bloque 4 integrado)
-python3 repos/kernel-tests/qemu/bash-smoke.py
+python3 repos/tests/qemu/bash-smoke.py
 
 # Solo el smoke de PTY y bash -i (requiere el Bloque 6 integrado)
-python3 repos/kernel-tests/qemu/pty-smoke.py
+python3 repos/tests/qemu/pty-smoke.py
 
 # Solo el smoke de job control sobre PTY (Ctrl-Z, jobs, bg, fg, kill)
-python3 repos/kernel-tests/qemu/ptyjob-smoke.py
+python3 repos/tests/qemu/ptyjob-smoke.py
 
 # Solo el smoke de pthread (requiere el Bloque 7 integrado)
-python3 repos/kernel-tests/qemu/pthread-smoke.py
+python3 repos/tests/qemu/pthread-smoke.py
 
 # Matriz sin pasos concretos (cada variable 0 omite el suyo; las que son 0
 # por defecto, como XHCI/NVME/IOMMU/E1000E/KMA, se activan con 1)
-FBCON=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-DRM=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-GPU=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-COMPOSITOR=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-INPUT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-VIRTIO=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-EXT4=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-EXT4RW=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-AML=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PARTITION=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-OVERLAY=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-INTERACTIVE=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-ASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-SIGNAL=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-POLL=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PREEMPT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-FPU=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-HIGH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-FILEMAP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-FSMETA=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-FSAT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XATTRFLOCK=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-MKNOD=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-DHCP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-NET=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-TCP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-TCPSRV=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-NINEP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PERSIST=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XPM=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XPMNET=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XPMAUR=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-GPG=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-TLS=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-JOB=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-DYN=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-BASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PTY=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PTYJOB=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PTHREAD=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+FBCON=0 bash repos/tests/qemu/matrix-smoke.sh
+DRM=0 bash repos/tests/qemu/matrix-smoke.sh
+GPU=0 bash repos/tests/qemu/matrix-smoke.sh
+COMPOSITOR=0 bash repos/tests/qemu/matrix-smoke.sh
+INPUT=0 bash repos/tests/qemu/matrix-smoke.sh
+VIRTIO=0 bash repos/tests/qemu/matrix-smoke.sh
+EXT4=0 bash repos/tests/qemu/matrix-smoke.sh
+EXT4RW=0 bash repos/tests/qemu/matrix-smoke.sh
+AML=0 bash repos/tests/qemu/matrix-smoke.sh
+PARTITION=0 bash repos/tests/qemu/matrix-smoke.sh
+OVERLAY=0 bash repos/tests/qemu/matrix-smoke.sh
+INTERACTIVE=0 bash repos/tests/qemu/matrix-smoke.sh
+ASH=0 bash repos/tests/qemu/matrix-smoke.sh
+SIGNAL=0 bash repos/tests/qemu/matrix-smoke.sh
+POLL=0 bash repos/tests/qemu/matrix-smoke.sh
+PREEMPT=0 bash repos/tests/qemu/matrix-smoke.sh
+FPU=0 bash repos/tests/qemu/matrix-smoke.sh
+HIGH=0 bash repos/tests/qemu/matrix-smoke.sh
+FILEMAP=0 bash repos/tests/qemu/matrix-smoke.sh
+FSMETA=0 bash repos/tests/qemu/matrix-smoke.sh
+FSAT=0 bash repos/tests/qemu/matrix-smoke.sh
+XATTRFLOCK=0 bash repos/tests/qemu/matrix-smoke.sh
+MKNOD=0 bash repos/tests/qemu/matrix-smoke.sh
+DHCP=0 bash repos/tests/qemu/matrix-smoke.sh
+NET=0 bash repos/tests/qemu/matrix-smoke.sh
+TCP=0 bash repos/tests/qemu/matrix-smoke.sh
+TCPSRV=0 bash repos/tests/qemu/matrix-smoke.sh
+NINEP=0 bash repos/tests/qemu/matrix-smoke.sh
+PERSIST=0 bash repos/tests/qemu/matrix-smoke.sh
+XPM=0 bash repos/tests/qemu/matrix-smoke.sh
+XPMNET=0 bash repos/tests/qemu/matrix-smoke.sh
+XPMAUR=0 bash repos/tests/qemu/matrix-smoke.sh
+GPG=0 bash repos/tests/qemu/matrix-smoke.sh
+TLS=0 bash repos/tests/qemu/matrix-smoke.sh
+JOB=0 bash repos/tests/qemu/matrix-smoke.sh
+DYN=0 bash repos/tests/qemu/matrix-smoke.sh
+BASH=0 bash repos/tests/qemu/matrix-smoke.sh
+PTY=0 bash repos/tests/qemu/matrix-smoke.sh
+PTYJOB=0 bash repos/tests/qemu/matrix-smoke.sh
+PTHREAD=0 bash repos/tests/qemu/matrix-smoke.sh
 
 # Desde kernel-tests, con una ESP concreta
 ./qemu/boot-smoke.sh ../../esp

@@ -247,7 +247,7 @@ con C y glibc, deliberada para el Bloque 7.
 ## Build
 
 ```bash
-cd <workspace>/repos/kernel-tests/userland
+cd <workspace>/repos/tests/userland
 bash build.sh
 ```
 

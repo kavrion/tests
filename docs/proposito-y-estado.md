@@ -11,7 +11,7 @@ crate del workspace: se ejecuta con scripts de `qemu/` y `python3`.
 
 This repository is part of the Kavrion kernel workspace. It is not a crate and
 has no `Cargo.toml`: the smokes are invoked from the workspace root
-(`cargo xtask image` and `bash repos/kernel-tests/qemu/matrix-smoke.sh`). The
+(`cargo xtask image` and `bash repos/tests/qemu/matrix-smoke.sh`). The
 userland fixtures use the workspace toolchain and the sibling kernel crates
 only through the kernel image under test.
 

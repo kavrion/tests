@@ -120,7 +120,7 @@ para sincronizarse y comparten el driver `QemuSession`/`AnsiFilter` de
 - Los smokes `mesa`, `wayland`, `secureboot`, `tpm` y `sandbox` **no están
   cableados** en `matrix-smoke.sh` (no hay variables `MESA`/`WAYLAND`/
   `SECUREBOOT`/`TPM`/`SANDBOX`); se ejecutan a mano con
-  `python3 repos/kernel-tests/qemu/<script>.py esp`. `F6_SYSTEMD_SHIM=0` y
+  `python3 repos/tests/qemu/<script>.py esp`. `F6_SYSTEMD_SHIM=0` y
   `WAYLAND_SMOKE_SHIM=0` son los valores por defecto.
 
 ## Smokes de laboratorio F6 y seguridad
@@ -184,8 +184,8 @@ manipulado no debe cargar). Falla si aparece `kernel: kma error`,
 `imports error` o `tampered=accepted`. No espera al prompt: el
 cargador se ejecuta después de paging/APs y antes de la primera sonda.
 
-El fixture `repos/kernel-libs/kma/fixtures/demo.kmod` va embebido en el kernel;
-se firma con `cargo xtask kma-sign repos/kernel-libs/kma/fixtures/demo.kmod`
+El fixture `repos/libs/kma/fixtures/demo.kmod` va embebido en el kernel;
+se firma con `cargo xtask kma-sign repos/libs/kma/fixtures/demo.kmod`
 (clave de desarrollo, `key_id 031520c1...`) y `demo-bad.kmod` es una copia con
 un byte de `.text` alterado. No hay que copiarlos a la ESP.
 Variables: `OVMF_CODE`, `OVMF_VARS`, `QEMU`, `ACCEL` (tcg), `CPUS` (1),
@@ -193,13 +193,13 @@ Variables: `OVMF_CODE`, `OVMF_VARS`, `QEMU`, `ACCEL` (tcg), `CPUS` (1),
 aparcadas.
 
 ```sh
-python3 repos/kernel-tests/qemu/kma-smoke.py esp
-CPUS=4 TIMEOUT=40 python3 repos/kernel-tests/qemu/kma-smoke.py esp
-KMA=1 SMP=1 TIMEOUT=90 bash repos/kernel-tests/qemu/matrix-smoke.sh
+python3 repos/tests/qemu/kma-smoke.py esp
+CPUS=4 TIMEOUT=40 python3 repos/tests/qemu/kma-smoke.py esp
+KMA=1 SMP=1 TIMEOUT=90 bash repos/tests/qemu/matrix-smoke.sh
 # Matriz con el fallback e1000e (sin virtio-net)
-SMP=1 KMA=1 NVME=1 XHCI=1 E1000E=1 IOMMU=1 IOMMU_IR=1 AML=1 TIMEOUT=90 bash repos/kernel-tests/qemu/matrix-smoke.sh
+SMP=1 KMA=1 NVME=1 XHCI=1 E1000E=1 IOMMU=1 IOMMU_IR=1 AML=1 TIMEOUT=90 bash repos/tests/qemu/matrix-smoke.sh
 # Matriz focalizada con inventario ACPI/DMAR
-SMP=1 KMA=1 NVME=1 XHCI=1 E1000E=1 IOMMU=1 SCREENSHOT=0 TIMEOUT=90 bash repos/kernel-tests/qemu/matrix-smoke.sh
+SMP=1 KMA=1 NVME=1 XHCI=1 E1000E=1 IOMMU=1 SCREENSHOT=0 TIMEOUT=90 bash repos/tests/qemu/matrix-smoke.sh
 ```
 
 ## KBI: initramfs embebido
@@ -305,7 +305,7 @@ sin él, `boot-smoke.sh` solo exige los patrones de arranque de siempre.
 `sandbox-smoke.py`, `mesa-smoke.py`, `wayland-smoke.py`, `secureboot-smoke.py`
 y `tpm-smoke.py` no están cableados en `matrix-smoke.sh`: no existen variables
 `MESA`, `WAYLAND`, `SECUREBOOT`, `TPM` ni `SANDBOX` en la matriz. Se lanzan a
-mano (`python3 repos/kernel-tests/qemu/<script>.py esp`) y los de laboratorio
+mano (`python3 repos/tests/qemu/<script>.py esp`) y los de laboratorio
 omiten con código 0 si faltan `cache/f6/arch-rootfs.img`,
 `cache/sb`/herramientas locales o `swtpm` (modo estricto `*_STRICT=1` falla con
 2). El estado de Mesa/Wayland está en
@@ -406,50 +406,50 @@ Desde la raíz del workspace:
 
 ```bash
 cargo xtask image
-bash repos/kernel-tests/qemu/matrix-smoke.sh
+bash repos/tests/qemu/matrix-smoke.sh
 
 # Solo boot, sin screenshot
-SCREENSHOT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh
 
 # Smokes individuales
-python3 repos/kernel-tests/qemu/interactive-smoke.py
-BUSYBOX=1 python3 repos/kernel-tests/qemu/interactive-smoke.py
-python3 repos/kernel-tests/qemu/ash-smoke.py
-python3 repos/kernel-tests/qemu/signal-smoke.py
-python3 repos/kernel-tests/qemu/poll-smoke.py
-python3 repos/kernel-tests/qemu/preempt-smoke.py
-python3 repos/kernel-tests/qemu/smp-park-smoke.py
-python3 repos/kernel-tests/qemu/fpu-smoke.py
-python3 repos/kernel-tests/qemu/high-smoke.py
-python3 repos/kernel-tests/qemu/filemap-smoke.py
-python3 repos/kernel-tests/qemu/fsmeta-smoke.py
-python3 repos/kernel-tests/qemu/fsat-smoke.py
-python3 repos/kernel-tests/qemu/xattrflock-smoke.py
-python3 repos/kernel-tests/qemu/mknod-smoke.py
-python3 repos/kernel-tests/qemu/dhcp-smoke.py
-python3 repos/kernel-tests/qemu/net-smoke.py
-python3 repos/kernel-tests/qemu/tcp-smoke.py
-python3 repos/kernel-tests/qemu/e1000e-smoke.py
-python3 repos/kernel-tests/qemu/tcp-server-smoke.py
-python3 repos/kernel-tests/qemu/9p-smoke.py
-python3 repos/kernel-tests/qemu/persist-smoke.py
-python3 repos/kernel-tests/qemu/compositor-smoke.py
-python3 repos/kernel-tests/qemu/xpm-smoke.py
-python3 repos/kernel-tests/qemu/xpm-net-smoke.py
-python3 repos/kernel-tests/qemu/xpm-aur-smoke.py
-python3 repos/kernel-tests/qemu/gpg-smoke.py
-python3 repos/kernel-tests/qemu/tls-smoke.py
-python3 repos/kernel-tests/qemu/job-smoke.py
-python3 repos/kernel-tests/qemu/dyn-smoke.py
-python3 repos/kernel-tests/qemu/bash-smoke.py
-python3 repos/kernel-tests/qemu/pty-smoke.py
-python3 repos/kernel-tests/qemu/ptyjob-smoke.py
-python3 repos/kernel-tests/qemu/pthread-smoke.py
-python3 repos/kernel-tests/qemu/virtio-smoke.py
-python3 repos/kernel-tests/qemu/ext4-smoke.py
-python3 repos/kernel-tests/qemu/ext4-rw-smoke.py
-python3 repos/kernel-tests/qemu/partition-smoke.py
-python3 repos/kernel-tests/qemu/overlay-smoke.py
+python3 repos/tests/qemu/interactive-smoke.py
+BUSYBOX=1 python3 repos/tests/qemu/interactive-smoke.py
+python3 repos/tests/qemu/ash-smoke.py
+python3 repos/tests/qemu/signal-smoke.py
+python3 repos/tests/qemu/poll-smoke.py
+python3 repos/tests/qemu/preempt-smoke.py
+python3 repos/tests/qemu/smp-park-smoke.py
+python3 repos/tests/qemu/fpu-smoke.py
+python3 repos/tests/qemu/high-smoke.py
+python3 repos/tests/qemu/filemap-smoke.py
+python3 repos/tests/qemu/fsmeta-smoke.py
+python3 repos/tests/qemu/fsat-smoke.py
+python3 repos/tests/qemu/xattrflock-smoke.py
+python3 repos/tests/qemu/mknod-smoke.py
+python3 repos/tests/qemu/dhcp-smoke.py
+python3 repos/tests/qemu/net-smoke.py
+python3 repos/tests/qemu/tcp-smoke.py
+python3 repos/tests/qemu/e1000e-smoke.py
+python3 repos/tests/qemu/tcp-server-smoke.py
+python3 repos/tests/qemu/9p-smoke.py
+python3 repos/tests/qemu/persist-smoke.py
+python3 repos/tests/qemu/compositor-smoke.py
+python3 repos/tests/qemu/xpm-smoke.py
+python3 repos/tests/qemu/xpm-net-smoke.py
+python3 repos/tests/qemu/xpm-aur-smoke.py
+python3 repos/tests/qemu/gpg-smoke.py
+python3 repos/tests/qemu/tls-smoke.py
+python3 repos/tests/qemu/job-smoke.py
+python3 repos/tests/qemu/dyn-smoke.py
+python3 repos/tests/qemu/bash-smoke.py
+python3 repos/tests/qemu/pty-smoke.py
+python3 repos/tests/qemu/ptyjob-smoke.py
+python3 repos/tests/qemu/pthread-smoke.py
+python3 repos/tests/qemu/virtio-smoke.py
+python3 repos/tests/qemu/ext4-smoke.py
+python3 repos/tests/qemu/ext4-rw-smoke.py
+python3 repos/tests/qemu/partition-smoke.py
+python3 repos/tests/qemu/overlay-smoke.py
 cargo xtask screenshot
 ```
 
@@ -520,7 +520,7 @@ un valor por defecto propio. La matriz usa `KBI=1` por defecto para arrancar el 
 `PTY`, `PTYJOB`, `PTHREAD` y `SCREENSHOT`; cada uno se omite con `0`. `BASH`
 es una variable especial de bash, así que el script recupera el valor exportado
 desde `/proc/$$/environ`; para omitir el paso hay que pasarla en el entorno
-(`BASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh`).
+(`BASH=0 bash repos/tests/qemu/matrix-smoke.sh`).
 `job-smoke.py` no necesita fixtures opcionales: usa `/bin/job` y `/proc` ya
 presentes en la imagen. `ptyjob-smoke.py` inspecciona el cpio y exige
 `bin/ptyjob` y la closure de bash antes de arrancar.
@@ -662,7 +662,7 @@ OVMF 4m (`/usr/share/edk2/x64/OVMF_CODE.4m.fd` + `OVMF_VARS.4m.fd`),
 (util-linux), además de red libvirt `default`.
 
 ```bash
-python3 repos/kernel-tests/qemu/libvirt-live-smoke.py \
+python3 repos/tests/qemu/libvirt-live-smoke.py \
   --iso out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso \
   --phase all --keep --workdir /tmp/kav-all --timeout-install 1500
 ```

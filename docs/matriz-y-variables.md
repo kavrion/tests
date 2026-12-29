@@ -161,7 +161,7 @@ closure de bash, o si el guest reporta `ptyjob: fail <step>` (por ejemplo
 `pthread: fail <step>` o no llegan los marcadores); si el fixture no se pudo
 compilar, la matriz lo omite con un aviso. `BASH` es una
 variable especial de bash: para omitir el paso hay que exportarla en el entorno
-del comando (`BASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh`), porque el
+del comando (`BASH=0 bash repos/tests/qemu/matrix-smoke.sh`), porque el
 script recupera el valor original desde `/proc/$$/environ`.
 La matriz F0/L0 y sus criterios están en `ci/`; no hay CI remoto y el boceto
 `ci/github-actions.yml` es histórico y no está activo.

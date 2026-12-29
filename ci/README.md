@@ -22,44 +22,44 @@ CPUs, RAM, discos y UKI llega en fases posteriores.
 | `clippy` | `cargo clippy --workspace --all-targets --offline -- -D warnings` | sin warnings | — |
 | `clippy-uefi` | `cargo clippy -p kernel --target x86_64-unknown-uefi --features uefi --bin kernel-uefi --offline -- -D warnings` | sin warnings | — |
 | `host` | `cargo test --workspace --offline` | todos los tests de host verdes | log local |
-| `packaging` | `bash repos/kernel-packaging/tests/run.sh` | tests de empaquetado verdes | log local |
+| `packaging` | `bash repos/packaging/tests/run.sh` | tests de empaquetado verdes | log local |
 | `uefi-offline` | `CARGO_NET_OFFLINE=true cargo xtask uefi --release` | existe `target/x86_64-unknown-uefi/release/kernel-uefi.efi` | PE UEFI |
-| `boot-tcg` | `SCREENSHOT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh` | `kernel: boot ok` + líneas ACPI/GOP/memoria | log serie |
+| `boot-tcg` | `SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh` | `kernel: boot ok` + líneas ACPI/GOP/memoria | log serie |
 | `boot-kvm` | igual, si existe `/dev/kvm` | mismas líneas que TCG | log serie |
-| `interactive` | `python3 repos/kernel-tests/qemu/interactive-smoke.py [ESP]` | prompt `kernel> ` + `ls`/`cat`/`pid`/`fork`/`run`/`exit` + `child pid 2`/`wait pid=2 status=7` + `hello from exec`/`run: status=0` | consola |
-| `ash` | `python3 repos/kernel-tests/qemu/ash-smoke.py [ESP]` | `bb sh` sin aviso de tty + `ls`/`cat`/`ls -l`/`echo` + procfs `mount`/`ls`/`cat`/`umount` + `bb: status=0`; se omite sin fixture busybox | consola |
-| `signal` | `python3 repos/kernel-tests/qemu/signal-smoke.py [ESP]` | `sig` + `sig handler ok` + `sig ignore ok` + `sig: status=0` + prompt + `bb sh` + Ctrl-C (0x03) devuelve el prompt + `after` + `bb: status=0` + `kernel: userland exit status=0`; necesita busybox en la imagen | consola |
-| `poll` | `python3 repos/kernel-tests/qemu/poll-smoke.py [ESP]` | `poll ok` + `epoll ok` + `poll: status=0` + prompt; `epoll` cubre `EPOLLET`/`EPOLLONESHOT` por registro (faltan `epoll_create`, `EPOLLEXCLUSIVE` y anidamiento); no necesita busybox | consola |
-| `preempt` | `python3 repos/kernel-tests/qemu/preempt-smoke.py [ESP]` | `spin` + `spin: parent alive` + `spin done` + `spin: status=0` + `kernel: preempt ` + `kernel: userland exit status=0`; no necesita busybox | consola |
-| `fpu` | `python3 repos/kernel-tests/qemu/fpu-smoke.py [ESP]` | `fpu` + `fpu ok` + `fpu: status=0` + prompt + `kernel: userland exit status=0`; no necesita busybox | consola |
-| `high` | `python3 repos/kernel-tests/qemu/high-smoke.py [ESP]` | `highmem` + `highmem: ok` + `highmem: status=0` + prompt; valida la región alta (base de 64 GiB, 4 GiB), W+X anónimo privado y transiciones `mprotect`, `EFAULT` y `SIGSEGV`; no necesita busybox y falla sin la región | consola |
-| `filemap` | `python3 repos/kernel-tests/qemu/filemap-smoke.py [ESP]` | `filemap` + `filemap: ok` + `filemap: status=0` + prompt; valida `mmap` file-backed de tmpfs y `CpioFs`; acepta `filemap: cpio skip`; no necesita busybox | consola |
-| `fsmeta` | `python3 repos/kernel-tests/qemu/fsmeta-smoke.py [ESP]` | `fsmeta-smoke: OK`; valida symlink, hard link, rename, chmod, chown y utimensat con `stat`/`readlink`; necesita busybox con los applets de metadatos y no se omite si faltan | consola |
-| `fsat` | `python3 repos/kernel-tests/qemu/fsat-smoke.py [ESP]` | `fsat: ok` + `fsat: status=0` + prompt; valida `*at` con `dirfd` real, `EBADF`, `ENOTDIR` y ruta absoluta con fd inválido; no necesita busybox | consola |
-| `xattrflock` | `python3 repos/kernel-tests/qemu/xattrflock-smoke.py [ESP]` | `xattrflock: ok` + `xattrflock: status=0` + prompt; valida xattrs, `XATTR_CREATE`/`REPLACE`, `ENODATA`, `flock` y `dup`/OFD; no necesita busybox | consola |
-| `mknod` | `python3 repos/kernel-tests/qemu/mknod-smoke.py [ESP]` | `mknod` + `mknod: ok` + `mknod: status=0` + prompt; valida `mknodat` de FIFO y regular, `mknod` absoluto, tipos con `newfstatat`, I/O no bloqueante sobre FIFO, EOF y limpieza; no necesita busybox | consola |
-| `dhcp` | `python3 repos/kernel-tests/qemu/dhcp-smoke.py [ESP]` | `kernel: dhcp lease ip=10.0.2.15 gw=... dns=...`, `cat /etc/resolv.conf` con `nameserver <dns>` si existe y `kernel: dhcp fallback static` con `DHCP_FALLBACK=1`; el kernel aplica renovación/rebinding T1/T2; no necesita busybox; smoke hermético sin Internet ni DNS externo | consola |
-| `net` | `python3 repos/kernel-tests/qemu/net-smoke.py [ESP]` | `net` + `net: ok` + `net: status=0` + prompt; valida UDP sobre virtio-net legacy: `socket`, `bind` efímero, `getsockname`, `sendto` a `10.0.2.2:45678` y `recvfrom` bloqueante con ping/pong; exige que el servidor reciba el datagrama; el kernel soporta `O_NONBLOCK`/`SOCK_NONBLOCK`/`MSG_DONTWAIT`, `sendmsg`/`sendmmsg`/`recvmsg` e ICMP `SOCK_DGRAM`/`SOCK_RAW` con `ping_group_range`; no necesita busybox | consola |
-| `tcp` | `python3 repos/kernel-tests/qemu/tcp-smoke.py [ESP]` | `tcp` + `tcp: ok` + `tcp: status=0` + prompt; valida TCP cliente sobre virtio-net legacy: `connect` a `10.0.2.2:45679` con reintento `EAGAIN`, `write`/`read` ping/pong y cierre; exige que el servidor reciba el `ping`; el kernel implementa TCP fiable (retransmisión SYN/datos/FIN, RTO, timers en `poll`, OOO, ventana con scaling, congestión mínima, keepalive y TIME_WAIT 60 s; sin SACK/SYN cookies/PMTU); no necesita busybox | consola |
-| `e1000e` | `python3 repos/kernel-tests/qemu/e1000e-smoke.py [ESP]` | Fallback e1000e sin virtio-net: MAC/link, lease DHCP, `resolv.conf` y UDP echo; smoke hermético sin Internet ni DNS externo | consola |
-| `tcp-server` | `python3 repos/kernel-tests/qemu/tcp-server-smoke.py [ESP]` | TCP servidor pasivo `bind`/`listen`/`accept` (`Pending::NetAccept`), `hostfwd` `45682->45679`, `tcp-server: hello\n`, `tcp-server: ok` y `tcp-server: status=0`; fixture `tcp-server.elf` | consola |
-| `9p` | `python3 repos/kernel-tests/qemu/9p-smoke.py [ESP]` | `9p-smoke: OK`; valida 9p read-write sobre virtio-9p legacy: fase de lectura (`ls`/`cat`/`bb stat`/`nested`/`9p-ok`) y fase RW (create/mkdir/symlink/hard link/FIFO/rename/chmod/truncate) con verificación del share en el host (contenido, modo `600`, mtime `1234567890`, `nlink = 2`); exige busybox (`bb` y `bb sh`); no necesita `mkfs` | consola |
-| `persist` | `python3 repos/kernel-tests/qemu/persist-smoke.py [ESP]` | `persist-smoke: OK`; valida el overlay persistente `/persist` sobre 9p: dos arranques, `kernel: persist overlay ok`, escritura de `/persist/file.txt`, verificación de `root/upper/file.txt` y `root/lower` en el host y lectura tras el reinicio; requiere busybox (`bb sh`) y se omite si falta el fixture | consola |
-| `xpm` | `python3 repos/kernel-tests/qemu/xpm-smoke.py [ESP]` | `xpm-smoke: OK`; instala localmente un `.xp` con el binario dinámico de `cache/xpm/xpm-local` en `/usr/opt/xpm`; exige `xpm 0.1.1`, `XPM-VERSION=0`, `XPM-INSTALL=0`, symlink `xaudit-link -> xaudit-hello`, payload y `XPM-SMOKE-DONE`; necesita busybox (`bb sh`); la matriz omite el paso si falta el fixture y el smoke individual falla sin el bundle | consola |
-| `xpm-net` | `python3 repos/kernel-tests/qemu/xpm-net-smoke.py [ESP]` | `xpm-net-smoke: OK`; sincroniza, busca e instala por HTTP `xpm`/`xaudit-hello` (F3.2-a/b): repositorio local en `0.0.0.0:45680`, QEMU user-net y virtio-net legacy, `xpm -Sy`/`-Ss xaudit-hello`/instalación de `xaudit-hello`, `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`, `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE`; valida binario, symlink, payload y base de datos local; HTTP plano con `sig_level`/`database_sig_level="never"`; inyecta `userland/xpm-net.sh` en una ESP temporal y no toca `esp/`; requiere `cache/xpm/xpm-local`, busybox (`bb sh`) y el puerto 45680 libre | consola |
-| `xpm-aur` | `python3 repos/kernel-tests/qemu/xpm-aur-smoke.py [ESP]` | Tier 0 hermético del PIE `xpm-aur 0.1.4`: `--version`, `--help` y `XPM-AUR-VERSION=0`/`XPM-AUR-HELP=0`/`XPM-AUR-SMOKE-DONE`; el flujo AUR real se validó en el E2E del instalador online (sin smoke QEMU AUR dedicado; integración del helper en `xpm-aur`) | consola |
-| `gpg` | `python3 repos/kernel-tests/qemu/gpg-smoke.py [ESP]` | Firma GPG buena y manipulada con anillo legacy: `Good signature`, `GPG-GOOD=0`, `GPG-BAD=0` y `GPG-SMOKE-DONE` | consola |
-| `tls` | `python3 repos/kernel-tests/qemu/tls-smoke.py [ESP]` | TLS verificado con CA local y CA incorrecta en `0.0.0.0:45681`: `TLS-SMOKE=OK`, `TLS-SMOKE-GOOD=0`, `TLS-SMOKE-BAD-CA=0` y `TLS-SMOKE-DONE`; smoke hermético sin Internet ni DNS externo | consola |
-| `job` | `python3 repos/kernel-tests/qemu/job-smoke.py [ESP]` | `job: ok` + `job: status=0` + prompt; valida `SIGSTOP`/`SIGCONT`, `WUNTRACED`/`WCONTINUED` y `SIGKILL` por grupo; no necesita busybox | consola |
-| `dyn` | `python3 repos/kernel-tests/qemu/dyn-smoke.py [ESP]` | `dyn` + `hello dynamic` + `dyn: status=0` + prompt; valida `/usr/bin/hello-dyn` (`ET_DYN` con `PT_INTERP` a `ld.so`) y falla claro si falta la closure; requiere el loader del Bloque 3 | consola |
-| `bash` | `python3 repos/kernel-tests/qemu/bash-smoke.py [ESP]` | `bash` + `bash-ok` + `pipe-ok` + `bash: status=0` + prompt; valida `/usr/bin/bash -c` con pipe, `cat` y `ls`/`head` y falla claro si falta la closure de bash/coreutils; requiere el loader del Bloque 3 y el empaquetado del Bloque 4 | consola |
-| `pty` | `python3 repos/kernel-tests/qemu/pty-smoke.py [ESP]` | `pty` + `pty-ok` + `pty: ok` + `pty: status=0` + prompt; valida `/dev/ptmx`, `TIOCSPTLCK`/`TIOCGPTN`/`TIOCSCTTY`, `/dev/pts/<N>`, `setsid`/`dup2` y `bash -i`; falla claro si faltan `bin/pty`, la closure de bash o `/dev/ptmx`; requiere el Bloque 6 | consola |
-| `ptyjob` | `python3 repos/kernel-tests/qemu/ptyjob-smoke.py [ESP]` | `ptyjob: ok` + `ptyjob: status=0` + prompt; valida `bash -i` sobre PTY con `SIGWINCH`, Ctrl-Z, `jobs`, `bg`, `fg`, `kill -9 %1` y `exit`; hace preflight de `bin/ptyjob` y la closure de bash | consola |
-| `pthread` | `python3 repos/kernel-tests/qemu/pthread-smoke.py [ESP]` | `pthread` + `pthread: join ok` + `pthread: cond ok` + `pthread: ok` + `pthread: status=0` + prompt; valida `usr/bin/pthread` (C, glibc dinámica, create/join, mutex y condición) y falla claro si faltan el fixture, libc o `ld.so`; requiere el Bloque 7 y se omite si el fixture no se compiló | consola |
-| `virtio` | `python3 repos/kernel-tests/qemu/virtio-smoke.py [ESP]` | `kernel: virtio-blk capacity=2048` + `kernel: virtio-blk sector0=0x000000004e52454b` + `kernel: virtio-rng ok`; disco temporal intacto | consola |
-| `ext4` | `python3 repos/kernel-tests/qemu/ext4-smoke.py [ESP]` | `kernel: ext4 mounted` + `ls /mnt` (`hello.txt`, `subdir`) + `cat /mnt/hello.txt` (`hello from ext4`) + `kernel: userland exit status=0`; se omite sin `mkfs.ext4` | consola |
-| `partition` | `python3 repos/kernel-tests/qemu/partition-smoke.py [ESP]` | `partition-smoke: MBR OK` + `partition-smoke: GPT OK` + `ls /mnt` (`hello.txt`, `subdir`) + `cat /mnt/hello.txt` (`hello from partition`) + prompt; con busybox, `/dev/vda1` como block special file y montaje por fuente en `/mnt2`; se omite sin `sfdisk`, `sgdisk` o `mkfs.ext4` | consola |
-| `overlay` | `python3 repos/kernel-tests/qemu/overlay-smoke.py [ESP]` | `ls /overlay` (`hello.txt`, `dir`) + `cat /overlay/hello.txt` (`hello from overlay`) + `bb sh` + `echo >`/`cat` del archivo nuevo (`new`) + symlink/readlink/`stat %F` + copy-up de metadatos + set/remove de xattr + hard link (`nlink` 2→1) + rename de fichero + `rm` + `cat` con ENOENT (whiteout) + `bb: status=0` + `kernel: userland exit status=0`; se omite sin fixture busybox | consola |
+| `interactive` | `python3 repos/tests/qemu/interactive-smoke.py [ESP]` | prompt `kernel> ` + `ls`/`cat`/`pid`/`fork`/`run`/`exit` + `child pid 2`/`wait pid=2 status=7` + `hello from exec`/`run: status=0` | consola |
+| `ash` | `python3 repos/tests/qemu/ash-smoke.py [ESP]` | `bb sh` sin aviso de tty + `ls`/`cat`/`ls -l`/`echo` + procfs `mount`/`ls`/`cat`/`umount` + `bb: status=0`; se omite sin fixture busybox | consola |
+| `signal` | `python3 repos/tests/qemu/signal-smoke.py [ESP]` | `sig` + `sig handler ok` + `sig ignore ok` + `sig: status=0` + prompt + `bb sh` + Ctrl-C (0x03) devuelve el prompt + `after` + `bb: status=0` + `kernel: userland exit status=0`; necesita busybox en la imagen | consola |
+| `poll` | `python3 repos/tests/qemu/poll-smoke.py [ESP]` | `poll ok` + `epoll ok` + `poll: status=0` + prompt; `epoll` cubre `EPOLLET`/`EPOLLONESHOT` por registro (faltan `epoll_create`, `EPOLLEXCLUSIVE` y anidamiento); no necesita busybox | consola |
+| `preempt` | `python3 repos/tests/qemu/preempt-smoke.py [ESP]` | `spin` + `spin: parent alive` + `spin done` + `spin: status=0` + `kernel: preempt ` + `kernel: userland exit status=0`; no necesita busybox | consola |
+| `fpu` | `python3 repos/tests/qemu/fpu-smoke.py [ESP]` | `fpu` + `fpu ok` + `fpu: status=0` + prompt + `kernel: userland exit status=0`; no necesita busybox | consola |
+| `high` | `python3 repos/tests/qemu/high-smoke.py [ESP]` | `highmem` + `highmem: ok` + `highmem: status=0` + prompt; valida la región alta (base de 64 GiB, 4 GiB), W+X anónimo privado y transiciones `mprotect`, `EFAULT` y `SIGSEGV`; no necesita busybox y falla sin la región | consola |
+| `filemap` | `python3 repos/tests/qemu/filemap-smoke.py [ESP]` | `filemap` + `filemap: ok` + `filemap: status=0` + prompt; valida `mmap` file-backed de tmpfs y `CpioFs`; acepta `filemap: cpio skip`; no necesita busybox | consola |
+| `fsmeta` | `python3 repos/tests/qemu/fsmeta-smoke.py [ESP]` | `fsmeta-smoke: OK`; valida symlink, hard link, rename, chmod, chown y utimensat con `stat`/`readlink`; necesita busybox con los applets de metadatos y no se omite si faltan | consola |
+| `fsat` | `python3 repos/tests/qemu/fsat-smoke.py [ESP]` | `fsat: ok` + `fsat: status=0` + prompt; valida `*at` con `dirfd` real, `EBADF`, `ENOTDIR` y ruta absoluta con fd inválido; no necesita busybox | consola |
+| `xattrflock` | `python3 repos/tests/qemu/xattrflock-smoke.py [ESP]` | `xattrflock: ok` + `xattrflock: status=0` + prompt; valida xattrs, `XATTR_CREATE`/`REPLACE`, `ENODATA`, `flock` y `dup`/OFD; no necesita busybox | consola |
+| `mknod` | `python3 repos/tests/qemu/mknod-smoke.py [ESP]` | `mknod` + `mknod: ok` + `mknod: status=0` + prompt; valida `mknodat` de FIFO y regular, `mknod` absoluto, tipos con `newfstatat`, I/O no bloqueante sobre FIFO, EOF y limpieza; no necesita busybox | consola |
+| `dhcp` | `python3 repos/tests/qemu/dhcp-smoke.py [ESP]` | `kernel: dhcp lease ip=10.0.2.15 gw=... dns=...`, `cat /etc/resolv.conf` con `nameserver <dns>` si existe y `kernel: dhcp fallback static` con `DHCP_FALLBACK=1`; el kernel aplica renovación/rebinding T1/T2; no necesita busybox; smoke hermético sin Internet ni DNS externo | consola |
+| `net` | `python3 repos/tests/qemu/net-smoke.py [ESP]` | `net` + `net: ok` + `net: status=0` + prompt; valida UDP sobre virtio-net legacy: `socket`, `bind` efímero, `getsockname`, `sendto` a `10.0.2.2:45678` y `recvfrom` bloqueante con ping/pong; exige que el servidor reciba el datagrama; el kernel soporta `O_NONBLOCK`/`SOCK_NONBLOCK`/`MSG_DONTWAIT`, `sendmsg`/`sendmmsg`/`recvmsg` e ICMP `SOCK_DGRAM`/`SOCK_RAW` con `ping_group_range`; no necesita busybox | consola |
+| `tcp` | `python3 repos/tests/qemu/tcp-smoke.py [ESP]` | `tcp` + `tcp: ok` + `tcp: status=0` + prompt; valida TCP cliente sobre virtio-net legacy: `connect` a `10.0.2.2:45679` con reintento `EAGAIN`, `write`/`read` ping/pong y cierre; exige que el servidor reciba el `ping`; el kernel implementa TCP fiable (retransmisión SYN/datos/FIN, RTO, timers en `poll`, OOO, ventana con scaling, congestión mínima, keepalive y TIME_WAIT 60 s; sin SACK/SYN cookies/PMTU); no necesita busybox | consola |
+| `e1000e` | `python3 repos/tests/qemu/e1000e-smoke.py [ESP]` | Fallback e1000e sin virtio-net: MAC/link, lease DHCP, `resolv.conf` y UDP echo; smoke hermético sin Internet ni DNS externo | consola |
+| `tcp-server` | `python3 repos/tests/qemu/tcp-server-smoke.py [ESP]` | TCP servidor pasivo `bind`/`listen`/`accept` (`Pending::NetAccept`), `hostfwd` `45682->45679`, `tcp-server: hello\n`, `tcp-server: ok` y `tcp-server: status=0`; fixture `tcp-server.elf` | consola |
+| `9p` | `python3 repos/tests/qemu/9p-smoke.py [ESP]` | `9p-smoke: OK`; valida 9p read-write sobre virtio-9p legacy: fase de lectura (`ls`/`cat`/`bb stat`/`nested`/`9p-ok`) y fase RW (create/mkdir/symlink/hard link/FIFO/rename/chmod/truncate) con verificación del share en el host (contenido, modo `600`, mtime `1234567890`, `nlink = 2`); exige busybox (`bb` y `bb sh`); no necesita `mkfs` | consola |
+| `persist` | `python3 repos/tests/qemu/persist-smoke.py [ESP]` | `persist-smoke: OK`; valida el overlay persistente `/persist` sobre 9p: dos arranques, `kernel: persist overlay ok`, escritura de `/persist/file.txt`, verificación de `root/upper/file.txt` y `root/lower` en el host y lectura tras el reinicio; requiere busybox (`bb sh`) y se omite si falta el fixture | consola |
+| `xpm` | `python3 repos/tests/qemu/xpm-smoke.py [ESP]` | `xpm-smoke: OK`; instala localmente un `.xp` con el binario dinámico de `cache/xpm/xpm-local` en `/usr/opt/xpm`; exige `xpm 0.1.1`, `XPM-VERSION=0`, `XPM-INSTALL=0`, symlink `xaudit-link -> xaudit-hello`, payload y `XPM-SMOKE-DONE`; necesita busybox (`bb sh`); la matriz omite el paso si falta el fixture y el smoke individual falla sin el bundle | consola |
+| `xpm-net` | `python3 repos/tests/qemu/xpm-net-smoke.py [ESP]` | `xpm-net-smoke: OK`; sincroniza, busca e instala por HTTP `xpm`/`xaudit-hello` (F3.2-a/b): repositorio local en `0.0.0.0:45680`, QEMU user-net y virtio-net legacy, `xpm -Sy`/`-Ss xaudit-hello`/instalación de `xaudit-hello`, `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`, `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE`; valida binario, symlink, payload y base de datos local; HTTP plano con `sig_level`/`database_sig_level="never"`; inyecta `userland/xpm-net.sh` en una ESP temporal y no toca `esp/`; requiere `cache/xpm/xpm-local`, busybox (`bb sh`) y el puerto 45680 libre | consola |
+| `xpm-aur` | `python3 repos/tests/qemu/xpm-aur-smoke.py [ESP]` | Tier 0 hermético del PIE `xpm-aur 0.1.4`: `--version`, `--help` y `XPM-AUR-VERSION=0`/`XPM-AUR-HELP=0`/`XPM-AUR-SMOKE-DONE`; el flujo AUR real se validó en el E2E del instalador online (sin smoke QEMU AUR dedicado; integración del helper en `xpm-aur`) | consola |
+| `gpg` | `python3 repos/tests/qemu/gpg-smoke.py [ESP]` | Firma GPG buena y manipulada con anillo legacy: `Good signature`, `GPG-GOOD=0`, `GPG-BAD=0` y `GPG-SMOKE-DONE` | consola |
+| `tls` | `python3 repos/tests/qemu/tls-smoke.py [ESP]` | TLS verificado con CA local y CA incorrecta en `0.0.0.0:45681`: `TLS-SMOKE=OK`, `TLS-SMOKE-GOOD=0`, `TLS-SMOKE-BAD-CA=0` y `TLS-SMOKE-DONE`; smoke hermético sin Internet ni DNS externo | consola |
+| `job` | `python3 repos/tests/qemu/job-smoke.py [ESP]` | `job: ok` + `job: status=0` + prompt; valida `SIGSTOP`/`SIGCONT`, `WUNTRACED`/`WCONTINUED` y `SIGKILL` por grupo; no necesita busybox | consola |
+| `dyn` | `python3 repos/tests/qemu/dyn-smoke.py [ESP]` | `dyn` + `hello dynamic` + `dyn: status=0` + prompt; valida `/usr/bin/hello-dyn` (`ET_DYN` con `PT_INTERP` a `ld.so`) y falla claro si falta la closure; requiere el loader del Bloque 3 | consola |
+| `bash` | `python3 repos/tests/qemu/bash-smoke.py [ESP]` | `bash` + `bash-ok` + `pipe-ok` + `bash: status=0` + prompt; valida `/usr/bin/bash -c` con pipe, `cat` y `ls`/`head` y falla claro si falta la closure de bash/coreutils; requiere el loader del Bloque 3 y el empaquetado del Bloque 4 | consola |
+| `pty` | `python3 repos/tests/qemu/pty-smoke.py [ESP]` | `pty` + `pty-ok` + `pty: ok` + `pty: status=0` + prompt; valida `/dev/ptmx`, `TIOCSPTLCK`/`TIOCGPTN`/`TIOCSCTTY`, `/dev/pts/<N>`, `setsid`/`dup2` y `bash -i`; falla claro si faltan `bin/pty`, la closure de bash o `/dev/ptmx`; requiere el Bloque 6 | consola |
+| `ptyjob` | `python3 repos/tests/qemu/ptyjob-smoke.py [ESP]` | `ptyjob: ok` + `ptyjob: status=0` + prompt; valida `bash -i` sobre PTY con `SIGWINCH`, Ctrl-Z, `jobs`, `bg`, `fg`, `kill -9 %1` y `exit`; hace preflight de `bin/ptyjob` y la closure de bash | consola |
+| `pthread` | `python3 repos/tests/qemu/pthread-smoke.py [ESP]` | `pthread` + `pthread: join ok` + `pthread: cond ok` + `pthread: ok` + `pthread: status=0` + prompt; valida `usr/bin/pthread` (C, glibc dinámica, create/join, mutex y condición) y falla claro si faltan el fixture, libc o `ld.so`; requiere el Bloque 7 y se omite si el fixture no se compiló | consola |
+| `virtio` | `python3 repos/tests/qemu/virtio-smoke.py [ESP]` | `kernel: virtio-blk capacity=2048` + `kernel: virtio-blk sector0=0x000000004e52454b` + `kernel: virtio-rng ok`; disco temporal intacto | consola |
+| `ext4` | `python3 repos/tests/qemu/ext4-smoke.py [ESP]` | `kernel: ext4 mounted` + `ls /mnt` (`hello.txt`, `subdir`) + `cat /mnt/hello.txt` (`hello from ext4`) + `kernel: userland exit status=0`; se omite sin `mkfs.ext4` | consola |
+| `partition` | `python3 repos/tests/qemu/partition-smoke.py [ESP]` | `partition-smoke: MBR OK` + `partition-smoke: GPT OK` + `ls /mnt` (`hello.txt`, `subdir`) + `cat /mnt/hello.txt` (`hello from partition`) + prompt; con busybox, `/dev/vda1` como block special file y montaje por fuente en `/mnt2`; se omite sin `sfdisk`, `sgdisk` o `mkfs.ext4` | consola |
+| `overlay` | `python3 repos/tests/qemu/overlay-smoke.py [ESP]` | `ls /overlay` (`hello.txt`, `dir`) + `cat /overlay/hello.txt` (`hello from overlay`) + `bb sh` + `echo >`/`cat` del archivo nuevo (`new`) + symlink/readlink/`stat %F` + copy-up de metadatos + set/remove de xattr + hard link (`nlink` 2→1) + rename de fichero + `rm` + `cat` con ENOENT (whiteout) + `bb: status=0` + `kernel: userland exit status=0`; se omite sin fixture busybox | consola |
 | `screenshot` | `cargo xtask screenshot` | `screenshot: OK` y consola monocroma | PPM + log serie |
 
 `matrix-smoke.sh` ejecuta TCG siempre y KVM solo cuando `/dev/kvm` existe y es
@@ -501,26 +501,26 @@ test -f target/x86_64-unknown-uefi/release/kernel-uefi.efi
 
 # Staging de la ESP para el smoke (debug por defecto).
 cargo xtask image
-SCREENSHOT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-python3 repos/kernel-tests/qemu/virtio-smoke.py
-python3 repos/kernel-tests/qemu/ext4-smoke.py
-python3 repos/kernel-tests/qemu/partition-smoke.py
-python3 repos/kernel-tests/qemu/overlay-smoke.py
-python3 repos/kernel-tests/qemu/interactive-smoke.py
-python3 repos/kernel-tests/qemu/ash-smoke.py
-python3 repos/kernel-tests/qemu/signal-smoke.py
-python3 repos/kernel-tests/qemu/preempt-smoke.py
-python3 repos/kernel-tests/qemu/fpu-smoke.py
-python3 repos/kernel-tests/qemu/high-smoke.py
-python3 repos/kernel-tests/qemu/filemap-smoke.py
-python3 repos/kernel-tests/qemu/mknod-smoke.py
-python3 repos/kernel-tests/qemu/net-smoke.py
-python3 repos/kernel-tests/qemu/tcp-smoke.py
-python3 repos/kernel-tests/qemu/9p-smoke.py
-python3 repos/kernel-tests/qemu/dyn-smoke.py
-python3 repos/kernel-tests/qemu/bash-smoke.py
-python3 repos/kernel-tests/qemu/pty-smoke.py
-python3 repos/kernel-tests/qemu/pthread-smoke.py
+SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh
+python3 repos/tests/qemu/virtio-smoke.py
+python3 repos/tests/qemu/ext4-smoke.py
+python3 repos/tests/qemu/partition-smoke.py
+python3 repos/tests/qemu/overlay-smoke.py
+python3 repos/tests/qemu/interactive-smoke.py
+python3 repos/tests/qemu/ash-smoke.py
+python3 repos/tests/qemu/signal-smoke.py
+python3 repos/tests/qemu/preempt-smoke.py
+python3 repos/tests/qemu/fpu-smoke.py
+python3 repos/tests/qemu/high-smoke.py
+python3 repos/tests/qemu/filemap-smoke.py
+python3 repos/tests/qemu/mknod-smoke.py
+python3 repos/tests/qemu/net-smoke.py
+python3 repos/tests/qemu/tcp-smoke.py
+python3 repos/tests/qemu/9p-smoke.py
+python3 repos/tests/qemu/dyn-smoke.py
+python3 repos/tests/qemu/bash-smoke.py
+python3 repos/tests/qemu/pty-smoke.py
+python3 repos/tests/qemu/pthread-smoke.py
 ```
 
 El build UEFI deja el PE en:
@@ -537,95 +537,95 @@ no mezclar su salida con un staging release que se quiera conservar.
 
 ```bash
 # TCG + KVM (si /dev/kvm) + interactivo + screenshot.
-bash repos/kernel-tests/qemu/matrix-smoke.sh
+bash repos/tests/qemu/matrix-smoke.sh
 
 # Solo boot, sin screenshot (paso local de humo).
-SCREENSHOT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh
 
 # Matriz sin pasos concretos (cada variable 0 omite el suyo; los pasos que
 # son 0 por defecto, como XHCI/NVME/IOMMU/E1000E/KMA, se activan con 1).
-VIRTIO=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-EXT4=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PARTITION=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-OVERLAY=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-INTERACTIVE=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-ASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-SIGNAL=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-POLL=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PREEMPT=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-FPU=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-HIGH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-FILEMAP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-MKNOD=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-DHCP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-NET=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-TCP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-TCPSRV=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-NINEP=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PERSIST=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XPM=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XPMNET=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-XPMAUR=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-GPG=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-TLS=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-DYN=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-BASH=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PTY=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
-PTHREAD=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+VIRTIO=0 bash repos/tests/qemu/matrix-smoke.sh
+EXT4=0 bash repos/tests/qemu/matrix-smoke.sh
+PARTITION=0 bash repos/tests/qemu/matrix-smoke.sh
+OVERLAY=0 bash repos/tests/qemu/matrix-smoke.sh
+INTERACTIVE=0 bash repos/tests/qemu/matrix-smoke.sh
+ASH=0 bash repos/tests/qemu/matrix-smoke.sh
+SIGNAL=0 bash repos/tests/qemu/matrix-smoke.sh
+POLL=0 bash repos/tests/qemu/matrix-smoke.sh
+PREEMPT=0 bash repos/tests/qemu/matrix-smoke.sh
+FPU=0 bash repos/tests/qemu/matrix-smoke.sh
+HIGH=0 bash repos/tests/qemu/matrix-smoke.sh
+FILEMAP=0 bash repos/tests/qemu/matrix-smoke.sh
+MKNOD=0 bash repos/tests/qemu/matrix-smoke.sh
+DHCP=0 bash repos/tests/qemu/matrix-smoke.sh
+NET=0 bash repos/tests/qemu/matrix-smoke.sh
+TCP=0 bash repos/tests/qemu/matrix-smoke.sh
+TCPSRV=0 bash repos/tests/qemu/matrix-smoke.sh
+NINEP=0 bash repos/tests/qemu/matrix-smoke.sh
+PERSIST=0 bash repos/tests/qemu/matrix-smoke.sh
+XPM=0 bash repos/tests/qemu/matrix-smoke.sh
+XPMNET=0 bash repos/tests/qemu/matrix-smoke.sh
+XPMAUR=0 bash repos/tests/qemu/matrix-smoke.sh
+GPG=0 bash repos/tests/qemu/matrix-smoke.sh
+TLS=0 bash repos/tests/qemu/matrix-smoke.sh
+DYN=0 bash repos/tests/qemu/matrix-smoke.sh
+BASH=0 bash repos/tests/qemu/matrix-smoke.sh
+PTY=0 bash repos/tests/qemu/matrix-smoke.sh
+PTHREAD=0 bash repos/tests/qemu/matrix-smoke.sh
 
 # Solo el smoke de mmap file-backed (tmpfs + CpioFs del initramfs).
-python3 repos/kernel-tests/qemu/filemap-smoke.py
+python3 repos/tests/qemu/filemap-smoke.py
 
 # Solo el smoke UDP (F3.2; puerto 45678 libre).
-python3 repos/kernel-tests/qemu/net-smoke.py
+python3 repos/tests/qemu/net-smoke.py
 
 # Solo el smoke TCP cliente (F3.2; puerto 45679 libre).
-python3 repos/kernel-tests/qemu/tcp-smoke.py
+python3 repos/tests/qemu/tcp-smoke.py
 
 # Solo el smoke 9p read-write (F3.3-c; share host0 en /host).
-python3 repos/kernel-tests/qemu/9p-smoke.py
+python3 repos/tests/qemu/9p-smoke.py
 
 # Solo el smoke de overlay persistente sobre 9p (F3.4; dos arranques).
-python3 repos/kernel-tests/qemu/persist-smoke.py
+python3 repos/tests/qemu/persist-smoke.py
 
 # Solo el smoke de instalación local de xpm (F3.4; requiere cache/xpm/xpm-local).
-python3 repos/kernel-tests/qemu/xpm-smoke.py
+python3 repos/tests/qemu/xpm-smoke.py
 
 # Solo el smoke de sincronización/búsqueda/instalación HTTP de xpm (F3.2-a/b;
 # requiere cache/xpm/xpm-local, busybox y el puerto 45680 libre).
-python3 repos/kernel-tests/qemu/xpm-net-smoke.py
+python3 repos/tests/qemu/xpm-net-smoke.py
 
 # Solo xpm-aur tier 0, firmas GPG y TLS verificado.
-python3 repos/kernel-tests/qemu/xpm-aur-smoke.py
-python3 repos/kernel-tests/qemu/gpg-smoke.py
-python3 repos/kernel-tests/qemu/tls-smoke.py
+python3 repos/tests/qemu/xpm-aur-smoke.py
+python3 repos/tests/qemu/gpg-smoke.py
+python3 repos/tests/qemu/tls-smoke.py
 
 # Solo el smoke dinámico (hello-dyn + ld.so; requiere el Bloque 3).
-python3 repos/kernel-tests/qemu/dyn-smoke.py
+python3 repos/tests/qemu/dyn-smoke.py
 
 # Solo el smoke de bash/coreutils dinámicos (requiere el Bloque 4).
-python3 repos/kernel-tests/qemu/bash-smoke.py
+python3 repos/tests/qemu/bash-smoke.py
 
 # Solo el smoke de PTY y bash -i (requiere el Bloque 6).
-python3 repos/kernel-tests/qemu/pty-smoke.py
+python3 repos/tests/qemu/pty-smoke.py
 
 # Solo el smoke de pthread (requiere el Bloque 7).
-python3 repos/kernel-tests/qemu/pthread-smoke.py
+python3 repos/tests/qemu/pthread-smoke.py
 
 # Solo el smoke virtio legacy (disco temporal de 1 MiB + virtio-rng).
-python3 repos/kernel-tests/qemu/virtio-smoke.py
+python3 repos/tests/qemu/virtio-smoke.py
 
 # Solo el smoke ext4 read-only sobre virtio-blk (imagen real de 16 MiB).
-python3 repos/kernel-tests/qemu/ext4-smoke.py
+python3 repos/tests/qemu/ext4-smoke.py
 
 # Solo el smoke MBR/GPT de la primera partición (dos imágenes de 32 MiB).
-python3 repos/kernel-tests/qemu/partition-smoke.py
+python3 repos/tests/qemu/partition-smoke.py
 
 # Solo el smoke de la demo overlay (lower, copy-up y whiteout; necesita busybox).
-python3 repos/kernel-tests/qemu/overlay-smoke.py
+python3 repos/tests/qemu/overlay-smoke.py
 
 # Forzar solo TCG en una máquina con KVM.
-KVM=0 bash repos/kernel-tests/qemu/matrix-smoke.sh
+KVM=0 bash repos/tests/qemu/matrix-smoke.sh
 
 # Matriz de release completa (host + TCG + KVM si hay /dev/kvm y rootfs).
 scripts/ci-release-matrix.sh
@@ -1001,7 +1001,7 @@ runners hospedados. Toda la validación se ejecuta en local:
   --offline -- -D warnings`, `cargo clippy -p kernel --target
   x86_64-unknown-uefi --features uefi --bin kernel-uefi --offline -- -D
   warnings`, `cargo test --workspace --offline` y
-  `bash repos/kernel-packaging/tests/run.sh`.
+  `bash repos/packaging/tests/run.sh`.
 - Build: `CARGO_NET_OFFLINE=true cargo xtask uefi --release` y
   `cargo xtask image --release --offline`.
 - Matriz: `scripts/ci-release-matrix.sh` (local, con `FULL=1` para opciones

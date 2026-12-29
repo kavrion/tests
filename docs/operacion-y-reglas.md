@@ -22,7 +22,7 @@ matriz F0/L0 y sus criterios, en [`../ci/README.md`](../ci/README.md).
 El workspace ejecuta su suite con `cargo test --workspace --offline`; en la
 validación local del 2026-12-20 también pasaron `cargo fmt --check`, clippy
 host+UEFI, `scripts/ci-release-matrix.sh` (16 PASS / 0 FAIL / 7 SKIP), los
-tests de `kernel-packaging` (`bash repos/kernel-packaging/tests/run.sh`, 252
+tests de `kernel-packaging` (`bash repos/packaging/tests/run.sh`, 252
 checks) y los de `mkxiso` (785 tests); la integración del helper AUR se prueba
 en el repo externo `xpm-aur`. `kernel-tests` no tiene tests de host propios:
 las pruebas de este repo son los smokes y la matriz. El recuento de tests del
