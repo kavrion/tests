@@ -528,7 +528,7 @@ Solo queda como opcional la verificación de `NETLINK_AUDIT` y un smoke
 permanente de login.
 
 El monitor de udev no queda en `MONITOR_GROUP_NONE`: `format_mountinfo`
-en `kernel/src/proc_backend.rs` publica como primer campo el mismo
+en `repos/services/src/proc_backend.rs` publica como primer campo el mismo
 `MountPoint::id()` que `statx(STATX_MNT_ID)` de `/dev` y respeta la visibilidad
 de `mount_table`/`mount_table_try`; los tests host comparan el ID de
 `mountinfo` con el lookup de montaje de `statx` (`covering_mount`/

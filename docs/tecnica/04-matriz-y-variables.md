@@ -249,7 +249,15 @@ está en [06-ci-y-release.md](06-ci-y-release.md). No hay CI remoto.
 La matriz siguiente es la completa y se ejecuta en local antes de release; no
 hay CI remoto. F0/L0 solo cubre TCG/KVM con 2 vCPU y 2 GiB.
 
-Validación local de referencia (2026-12-20): `scripts/ci-release-matrix.sh`
+Validación local de referencia (2026-12-29): `cargo test --workspace --offline
+--no-fail-fast -- --test-threads=1` = **3006 passed, 0 failed, 1 ignored**;
+fmt/clippy host/bare-metal/UEFI, `cargo xtask uefi --release --offline`, UEFI
+native-only `--features uefi` y `repos/packaging/tests/run.sh` OK; `mkxiso` no
+re-ejecutado (785/786 previo, caso 629 preexistente); no ejecutados smokes
+QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios están
+commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+
+Validación histórica (2026-12-20): `scripts/ci-release-matrix.sh`
 pasó con **16 PASS / 0 FAIL / 7 SKIP** (opt-in o sin rootfs F6 cacheado), el
 ISO online final `out/kavrion-online/kavrion-2026.12.20-x86_64.iso` (SHA-256
 `82243b58d2250a49b7fc25ee6b1905a849e3af086358465d6a7964bdd640b8a0`) fue

@@ -128,9 +128,21 @@ login. El sandbox (`sandbox-smoke.py`), Secure Boot/TPM, Mesa llvmpipe
 `WAYLAND_SMOKE_SHIM=0`) pasan en el laboratorio; estos smokes se ejecutan a
 mano y no están cableados en `matrix-smoke.sh` ni en CI remoto (no existe).
 
-## Validación local (2026-12-20)
+## Validación local
 
-La validación local de referencia (2026-12-20) ejecutó
+Validación local de referencia vigente (2026-12-29, extracción de semántica
+Linux residual y KNA-1 ampliada): `cargo test --workspace --offline
+--no-fail-fast -- --test-threads=1` = **3006 passed, 0 failed, 1 ignored**;
+también pasaron `cargo fmt --check`, clippy host/bare-metal/UEFI,
+`cargo xtask uefi --release --offline`, UEFI native-only `--features uefi` y
+`repos/packaging/tests/run.sh`. `mkxiso` no se re-ejecutó tras la última oleada
+(785/786 previo, caso 629 preexistente); no se ejecutaron smokes
+QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios están
+commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+
+### Validación histórica (2026-12-20)
+
+La validación local (2026-12-20) ejecutó
 `scripts/ci-release-matrix.sh` con **16 PASS / 0 FAIL / 7 SKIP** (pasos
 opt-in o sin rootfs F6 cacheado), validó dos builds reproducibles bit a bit
 del ISO online final `out/kavrion-online/kavrion-2026.12.20-x86_64.iso`

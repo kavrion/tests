@@ -27,8 +27,8 @@ dispositivo (backend de memoria o virtio-gpu) y `/dev/input/event0`.
 `kernel-gfx` aporta el `Compositor` software (`Windows`, `Terminal`, `Editor`,
 `Monitor`, daño y `copy_screen_to`), `TextGrid`/fuente y el modelo neutral
 DRM/KMS/input; la uAPI Linux (`DRM_IOCTL_*`, structs `drm_*`, `input_event`,
-`EVIOC*`) vive en `abi-linux/src/dispatch/io/{drm,input}/` y el servicio en
-`kernel-services/src/{drm,input}/`. `userland/compositor.rs` aún usa
+`EVIOC*`) vive en `repos/abi-linux/src/dispatch/io/{drm,input}/` y el servicio
+en `repos/services/src/{drm,input}/`. `userland/compositor.rs` aún usa
 constantes DRM antiguas (fixture fuera de los tests del workspace) y está
 pendiente de actualizar al modelo neutral/`abi-linux`.
 

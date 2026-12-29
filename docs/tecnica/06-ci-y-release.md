@@ -5,7 +5,8 @@
 ## 1. Validación local
 
 No hay CI remoto: toda la validación se ejecuta en local. La matriz F0/L0 y los
-comandos exactos están en [`ci/README.md`](../../ci/README.md);
+comandos exactos están en [`ci/README.md`](../../ci/README.md) y
+[`ci/docs/`](../../ci/docs/);
 `ci/github-actions.yml` es un boceto histórico no activo y no debe copiarse ni
 activarse. Si se conserva algún workflow en el workspace, queda limitado a
 `workflow_dispatch` manual y no se usa como gate ni dependencia. El ejecutor
@@ -28,7 +29,24 @@ local de la matriz de release es `scripts/ci-release-matrix.sh`.
 Criterio de merge local: fmt + clippy host+UEFI + host + packaging +
 uefi-offline + smokes/matriz aplicables + screenshot + ABI del nivel actual.
 
-## 1bis. Validación local de referencia (2026-12-20)
+## 1bis. Validación local de referencia (2026-12-29)
+
+- **Host:** `cargo test --workspace --offline --no-fail-fast --
+  --test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
+  `abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
+  `kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
+  `kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
+  `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
+  `cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
+  --offline`, UEFI native-only `--features uefi` y
+  `repos/packaging/tests/run.sh` OK.
+- **No re-ejecutado tras la oleada:** `mkxiso` (última ejecución 785/786, caso
+  629 preexistente), smokes QEMU/libvirt/E2E, builds de ISO y
+  `xpm`/`xpkg`/`xpm-aur`.
+- **Estado del repositorio:** cambios commiteados y mergeados a `main`/`dev`;
+  árbol de trabajo limpio.
+
+### Validación histórica (2026-12-20)
 
 - **Matriz de release:** `scripts/ci-release-matrix.sh` con **16 PASS /
   0 FAIL / 7 SKIP** (los SKIP son pasos opt-in o sin rootfs F6 cacheado).

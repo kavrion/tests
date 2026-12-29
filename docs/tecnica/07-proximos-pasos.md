@@ -142,7 +142,17 @@ es F5 (hardware real/SMP); builds en chroot y virtio-fs quedan en F6; el flujo
 AUR real se validó en el E2E del instalador online (sin smoke QEMU AUR
 dedicado; la integración del helper se prueba en `xpm-aur`).
 
-## Validación local de referencia (2026-12-20)
+## Validación local de referencia (2026-12-29)
+
+`cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
+**3006 passed, 0 failed, 1 ignored**; `cargo fmt --check`, clippy
+host/bare-metal/UEFI, `cargo xtask uefi --release --offline`, UEFI native-only
+`--features uefi` y `repos/packaging/tests/run.sh` OK. `mkxiso` no se re-ejecutó
+tras la última oleada (785/786 previo, caso 629 preexistente); no se ejecutaron
+smokes QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios
+están commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+
+## Validación histórica (2026-12-20)
 
 La matriz `scripts/ci-release-matrix.sh` pasó con **16 PASS / 0 FAIL / 7 SKIP**
 (pasos opt-in o sin rootfs F6 cacheado), y se validaron dos builds reproducibles

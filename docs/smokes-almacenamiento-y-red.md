@@ -5,7 +5,8 @@ virtual, 9p, `xpm` y persistencia. Los requisitos y el comportamiento de cada
 script están en [`../qemu/README.md`](../qemu/README.md); el catálogo por
 dominio, en [`tecnica/03-smokes.md`](tecnica/03-smokes.md); el detalle técnico,
 en
-[`tecnica/03-smokes/03-almacenamiento-y-red.md`](tecnica/03-smokes/03-almacenamiento-y-red.md).
+[`tecnica/03-smokes/03-almacenamiento-y-red.md`](tecnica/03-smokes/03-almacenamiento-y-red.md)
+(índice; el detalle está en [`tecnica/03-smokes/03-almacenamiento-y-red/`](tecnica/03-smokes/03-almacenamiento-y-red/)).
 
 ## Paquetes y persistencia (F3.4)
 

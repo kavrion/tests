@@ -57,7 +57,16 @@ offloads/VLAN/jumbo/varias colas, NICs más allá de virtio/e1000e/r8169 y
 cobertura incompleta de errores ICMP; los smokes son herméticos sin Internet ni
 DNS externo.
 
-**Validación local de referencia (2026-12-20).** La matriz local
+**Validación local de referencia (2026-12-29).** `cargo test --workspace
+--offline --no-fail-fast -- --test-threads=1` = **3006 passed, 0 failed, 1
+ignored**; `cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi
+--release --offline`, UEFI native-only `--features uefi` y
+`repos/packaging/tests/run.sh` OK. `mkxiso` no se re-ejecutó tras la última
+oleada (785/786 previo, caso 629 preexistente); no se ejecutaron smokes
+QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios están
+commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+
+**Validación histórica (2026-12-20).** La matriz local
 `scripts/ci-release-matrix.sh` pasó con **16 PASS / 0 FAIL / 7 SKIP** (pasos
 opt-in o sin rootfs F6 cacheado), dos builds reproducibles bit a bit del ISO
 online final `out/kavrion-online/kavrion-2026.12.20-x86_64.iso` (SHA-256
