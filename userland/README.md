@@ -49,7 +49,10 @@ deshabilita el CRTC, hace `RMFB`, `munmap` y `DESTROY_DUMB`, y escribe
 buffer `XRGB8888` con `pitch / 4`, la presenta con
 `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y relee píxeles del mapping para comprobar
 bordes, títulos y texto. Marcadores: `compositor: drm ok`, `render ok`,
-`flip ok` y `ok`; un fallo imprime `compositor: fail step=<n>`.
+`flip ok` y `ok`; un fallo imprime `compositor: fail step=<n>`. Pendiente
+(2026-12-29): este fixture (fuera de los tests del workspace) aún usa
+constantes DRM antiguas y debe actualizarse al modelo neutral de `kernel-gfx` y
+a la uAPI de `abi-linux`.
 `fsat.rs` es `/bin/fsat`: abre `/tmp` con
 `openat(AT_FDCWD, O_RDONLY|O_DIRECTORY)` y usa ese descriptor en
 `newfstatat`, `mkdirat`, `symlinkat`, `readlinkat`, `linkat`, `renameat`,

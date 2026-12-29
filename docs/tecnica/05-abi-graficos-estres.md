@@ -25,8 +25,12 @@ estrategia de la fase.
 F4.1/F4.2 están integrados: `/dev/dri/card0` con dumb buffers y `mmap` de
 dispositivo (backend de memoria o virtio-gpu) y `/dev/input/event0`.
 `kernel-gfx` aporta el `Compositor` software (`Windows`, `Terminal`, `Editor`,
-`Monitor`, daño y `copy_screen_to`), `TextGrid`/fuente y los tipos/ioctls de
-la uAPI DRM.
+`Monitor`, daño y `copy_screen_to`), `TextGrid`/fuente y el modelo neutral
+DRM/KMS/input; la uAPI Linux (`DRM_IOCTL_*`, structs `drm_*`, `input_event`,
+`EVIOC*`) vive en `abi-linux/src/dispatch/io/{drm,input}/` y el servicio en
+`kernel-services/src/{drm,input}/`. `userland/compositor.rs` aún usa
+constantes DRM antiguas (fixture fuera de los tests del workspace) y está
+pendiente de actualizar al modelo neutral/`abi-linux`.
 
 F4.3 cierra la presentación de usuario. `userland/compositor.rs` enlaza el rlib
 real de `kernel-gfx` para `x86_64-unknown-none` y ejecuta este camino:

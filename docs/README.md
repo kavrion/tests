@@ -94,6 +94,21 @@ No hay CI remoto: todas las pruebas y verificaciones se ejecutan en local; los
 workflows del workspace solo pueden ser `workflow_dispatch` manuales y no se
 depende de ellos.
 
+Validación local de referencia (2026-12-29, extracción de semántica Linux
+residual y KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
+--test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
+`abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
+`kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
+`kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
+`cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
+--offline`, UEFI native-only `--features uefi` y `repos/packaging/tests/run.sh`
+OK; `mkxiso` no re-ejecutado tras la última oleada (785/786 previo, caso 629
+preexistente); no ejecutados smokes QEMU/libvirt/E2E, builds de ISO ni
+`xpm`/`xpkg`/`xpm-aur`. Deuda conocida: `userland/compositor.rs` aún usa
+constantes DRM antiguas (fuera de los tests del workspace) y debe actualizarse
+al modelo neutral/`abi-linux`.
+
 La validación local de referencia (2026-12-20) ejecutó
 `scripts/ci-release-matrix.sh` con **16 PASS / 0 FAIL / 7 SKIP** (pasos
 opt-in o sin rootfs F6 cacheado), validó dos builds reproducibles bit a bit
