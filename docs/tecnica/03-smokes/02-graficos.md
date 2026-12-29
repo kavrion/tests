@@ -113,8 +113,11 @@ Marcadores obligatorios, en orden:
 Un fallo imprime `compositor: fail step=<n>` y sale con 1.
 
 **Requisitos.** ESP con `EFI/BOOT/BOOTX64.EFI` e `initramfs.cpio` que incluya
-`bin/compositor` (lo genera `userland/build.sh` si cargo puede compilar el rlib
-de `kernel-gfx`), `qemu-system-x86_64` con `virtio-gpu-pci`, OVMF y `python3`.
+`bin/compositor` (lo genera `userland/build.sh` con el gate Linux explícito
+`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1` si cargo puede compilar
+el rlib de `kernel-gfx`; por defecto sale rc=2), `qemu-system-x86_64` con
+`virtio-gpu-pci`, OVMF y `python3`. El fixture fuente
+`userland/linux/compositor.rs` define su uAPI DRM Linux local.
 Acepta `ACCEL`, `TIMEOUT` (90 s por defecto), `SERIAL_LOG`, `OVMF_CODE`,
 `OVMF_VARS` y `QEMU`. Con `COMPOSITOR=0` imprime
 `compositor-smoke: skipped (COMPOSITOR=0)`; sin `virtio-gpu-pci` o sin

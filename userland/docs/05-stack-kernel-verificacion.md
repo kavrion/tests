@@ -2,10 +2,15 @@
 
 [← Índice](../README.md) · [Anterior: red, PTY, pthread y busybox](04-red-pty-pthread-busybox.md)
 
-## Stack inicial y `echo.rs`
+Los fuentes de los fixtures (`linux/shell.rs`, `linux/echo.rs`, `linux/hello.rs`, `linux/pthread.c`,
+etc.) viven en `linux/`; las salidas de `build/` se generan con
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`), ya que el script por defecto sale con rc=2.
+
+## Stack inicial y `linux/echo.rs`
 
 Cuando el kernel arranca un ELF (el `init` del initramfs o un `execve`), la
-pila de usuario sigue el contrato SysV x86_64 que consume `echo.rs`:
+pila de usuario sigue el contrato SysV x86_64 que consume `linux/echo.rs`:
 
 ```text
 rsp + 0        argc (u64)
@@ -19,10 +24,10 @@ rsp + 8        argv[0] ... argv[argc-1] (punteros u64)
 - `rsp` apunta a `argc`; el resto de campos son contiguos y alineados a 8.
 - `argv[i]` apunta a una cadena NUL terminada dentro de la misma pila.
 - `rsp` está alineado a 16 bytes al entrar en `_start`.
-- `echo.rs` no usa `envp` ni `auxv`, pero el kernel debe reservar espacio para
+- `linux/echo.rs` no usa `envp` ni `auxv`, pero el kernel debe reservar espacio para
   ambos (aunque solo sea el par `AT_NULL, 0`) porque forman parte del formato.
 
-`echo.rs`:
+`linux/echo.rs`:
 
 - `_start` es naked (`#[unsafe(naked)]` + `naked_asm!`): cero en `rbp`,
   `argc` desde `[rsp]` a `rdi`, `argv = rsp + 8` a `rsi`, `and rsp, -16` y
@@ -41,7 +46,7 @@ Ejemplo de ejecución directa:
 hello from exec
 ```
 
-## Qué ejecuta `hello.rs`
+## Qué ejecuta `linux/hello.rs`
 
 1. `write(1, "hello from userland\n", 20)`.
 2. Lee los primeros 4 bytes de `.bss`; si no son cero, escribe
@@ -96,8 +101,8 @@ y código de salida `0`.
    en `.bss` en `0x403000`.
 4. Preparar una pila de usuario escribible y alineada a 16 bytes con el stack
    inicial SysV (ver arriba): `argc`, `argv[]`, NULL, `envp[]`, NULL y `auxv`
-   con al menos `AT_NULL, 0`. Es obligatoria para `shell.rs` (`call`/`ret` y
-   variables locales), para que `echo.rs` lea sus argumentos y para que
+   con al menos `AT_NULL, 0`. Es obligatoria para `linux/shell.rs` (`call`/`ret` y
+   variables locales), para que `linux/echo.rs` lea sus argumentos y para que
    `spin.rs`, `fpu.rs`, `sig.rs`, `polltest.rs`, `highmem.rs`, `filemap.rs`,
    `fsat.rs`, `xattrflock.rs`, `mknod.rs`, `sandbox.rs`, `job.rs` y `ptyjob.rs` alineen y
    usen su propia
@@ -239,13 +244,13 @@ y código de salida `0`.
    número) indica cuáles faltan y el applet puede fallar o no progresar.
 
 El shell no consume `argc`/`argv`, pero el kernel debe construir el mismo stack
-inicial estándar para `init` y para `execve`; `echo.rs` sí lee `argc`/`argv`.
-Los fixtures Rust no usan TLS, constructores ni enlazador dinámico; `pthread.c`
+inicial estándar para `init` y para `execve`; `linux/echo.rs` sí lee `argc`/`argv`.
+Los fixtures Rust no usan TLS, constructores ni enlazador dinámico; `linux/pthread.c`
 sí usa la glibc dinámica, TLS y el arranque de pthread del Bloque 7.
-`hello.rs`
+`linux/hello.rs`
 solo necesita un cargador ELF que respete los flags de los segmentos, una pila
-válida y la gate de `int 0x80`; `shell.rs` necesita además la entrada `syscall`,
-stdin (fd 0) para leer líneas y `execve`; `echo.rs` necesita la entrada
+válida y la gate de `int 0x80`; `linux/shell.rs` necesita además la entrada `syscall`,
+stdin (fd 0) para leer líneas y `execve`; `linux/echo.rs` necesita la entrada
 `syscall`, el stack inicial y `write`/`exit`; `spin.rs` solo necesita una pila
 válida y `write`/`exit`, sin `argc`/`argv`. `fpu.rs` necesita además SSE2
 disponible en ring 3 (`CR4.OSFXSR`) y que el kernel guarde/restaure el estado
@@ -311,7 +316,7 @@ Comprobaciones útiles:
   `0x402000` con `MemSiz > FileSiz`.
 - `readelf -SW build/hello.elf` → `.bss` es `NOBITS`.
 - `readelf -l build/echo.elf` → `LOAD` R E en `0x400000` y `LOAD` RW
-  (solo `.data`; `echo.rs` no tiene `.bss`).
+  (solo `.data`; `linux/echo.rs` no tiene `.bss`).
 - `readelf -l build/spin.elf` → un único `LOAD` R E en `0x400000`; no hay
   segmento RW.
 - `readelf -l build/fpu.elf` → `LOAD` R E en `0x400000` y `LOAD` RW en

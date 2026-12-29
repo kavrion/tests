@@ -27,13 +27,17 @@ dispositivo (backend de memoria o virtio-gpu) y `/dev/input/event0`.
 `kernel-gfx` aporta el `Compositor` software (`Windows`, `Terminal`, `Editor`,
 `Monitor`, daño y `copy_screen_to`), `TextGrid`/fuente y el modelo neutral
 DRM/KMS/input; la uAPI Linux (`DRM_IOCTL_*`, structs `drm_*`, `input_event`,
-`EVIOC*`) vive en `repos/abi-linux/src/dispatch/io/{drm,input}/` y el servicio
-en `repos/services/src/{drm,input}/`. `userland/compositor.rs` aún usa
-constantes DRM antiguas (fixture fuera de los tests del workspace) y está
-pendiente de actualizar al modelo neutral/`abi-linux`.
+`EVIOC*`) vive en `repos/abi-linux/src/dispatch/io/{drm,input}/` y los hooks
+neutrales en `repos/services/src/{drm,input}/`; master/auth DRM está en
+`repos/abi-linux/src/dispatch/io/drm/master.rs` y los números de nodo se
+instalan con `io::install_device_policy()`. El fixture
+`userland/linux/compositor.rs` define su uAPI DRM Linux local (sin importar el
+antiguo `kernel_gfx::drm::*`) y compila en el build Linux explícito
+(`KAVRION_ABI=linux bash repos/tests/userland/build.sh` o
+`KAVRION_BUILD_LINUX_FIXTURES=1`).
 
-F4.3 cierra la presentación de usuario. `userland/compositor.rs` enlaza el rlib
-real de `kernel-gfx` para `x86_64-unknown-none` y ejecuta este camino:
+F4.3 cierra la presentación de usuario. `userland/linux/compositor.rs` enlaza
+el rlib real de `kernel-gfx` para `x86_64-unknown-none` y ejecuta este camino:
 
 ```text
 Compositor 640x400 (Surface)

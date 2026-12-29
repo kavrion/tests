@@ -131,7 +131,9 @@ presentes en la imagen. `ptyjob-smoke.py` inspecciona el cpio y exige
 `userland/build/pthread.elf` (sin `gcc`/`cc` o sin `cache/rootfs`).
 `ext4-smoke.py` se omite solo si falta `mkfs.ext4` (o `python3` en la matriz).
 `ext4-rw-smoke.py` se omite por la misma condición; si falta `userland/build/ext4rw.elf`
-intenta ejecutar `userland/build.sh` y refresca `EFI/BOOT/initramfs.cpio` en la ESP
+intenta ejecutar `userland/build.sh` (gateado: por defecto sale rc=2; el build
+Linux explícito es `KAVRION_ABI=linux bash repos/tests/userland/build.sh` o
+`KAVRION_BUILD_LINUX_FIXTURES=1`) y refresca `EFI/BOOT/initramfs.cpio` en la ESP
 cuando el cpio es más nuevo. Los checks de host con `debugfs`/`e2fsck -fn` se
 omiten si falta el binario correspondiente.
 `partition-smoke.py` se omite si falta `sfdisk`, `sgdisk` o `mkfs.ext4` (o
@@ -190,7 +192,8 @@ busybox; si el puerto está ocupado, falla antes de arrancar QEMU.
 por defecto (la matriz le pasa su `TIMEOUT`, 60 s por defecto), necesita
 `cache/xpm/xpm-aur/bin/xpm-aur`, las bibliotecas de `cache/xpm/xpm-local/lib`
 o `cache/xpm/bundle/lib` y busybox (`bb sh`), e inyecta el binario, las
-bibliotecas que falten y `userland/xpm-aur.sh` en una ESP temporal. Se omite
+bibliotecas que falten y `userland/linux/xpm-aur.sh` (enlace simbólico en
+`userland/xpm-aur.sh`) en una ESP temporal. Se omite
 con código 0 si falta el binario, las bibliotecas o el fixture busybox; si el
 binario no arranca por un problema de loader/ABI, falla e imprime el tail
 serial.
@@ -207,6 +210,10 @@ secuencia busybox si existe el fixture).
 
 ## Artefactos
 
+- `userland/build/*.elf` y `userland/build/initramfs.cpio`: se generan solo
+  ejecutando `userland/build.sh` con el gate Linux explícito
+  (`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`); por defecto el
+  script sale rc=2.
 - `target/kernel-tests/boot-smoke-tcg.log` y `boot-smoke-kvm.log`.
 - `target/kernel-tests/ovmf-vars-*.fd` (copias temporales de las variables).
 - `/tmp/kernel-screenshot.ppm` y `/tmp/kernel-screenshot-serial.log` con

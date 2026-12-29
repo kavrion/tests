@@ -2,7 +2,9 @@
 
 [← Índice](../README.md) · [Anterior: ABI de syscalls](02-abi-syscalls.md) · [Siguiente: red, PTY, pthread y busybox →](04-red-pty-pthread-busybox.md)
 
-## Qué ejecuta `shell.rs`
+Los fuentes de los fixtures y scripts viven en `linux/`; el build Linux explícito se ejecuta con `KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o `KAVRION_BUILD_LINUX_FIXTURES=1`), porque `build.sh` por defecto sale con rc=2.
+
+## Qué ejecuta `linux/shell.rs`
 
 El `init` muestra el prompt `kernel> `, lee líneas de stdin (fd 0) byte a byte,
 gestiona retroceso y ejecuta estos builtins:

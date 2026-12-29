@@ -96,9 +96,10 @@ con `O_TRUNC`, crea hard link y symlink, lee el symlink, hace `unlink` de
 exacto de `/hello.txt`, `/renamed.txt`, `/hard` y `/newdir/child.txt`, que
 `/renamed.txt` tenga `Links: 2`, que `/link` apunte a `/mnt/renamed.txt` y que
 `/gone.txt`, `/emptydir` y `/new.txt` ya no existan; después exige
-`e2fsck -fn` con código 0. Si falta `userland/build/ext4rw.elf` ejecuta
-`userland/build.sh` y refresca el initramfs de la ESP cuando el cpio de
-userland es más nuevo. Se omite con aviso y código 0 si falta `mkfs.ext4`; los
+`e2fsck -fn` con código 0. Si falta `userland/build/ext4rw.elf` intenta
+ejecutar `userland/build.sh` (gateado: por defecto sale rc=2; usar
+`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`) y refresca el
+initramfs de la ESP cuando el cpio de userland es más nuevo. Se omite con aviso y código 0 si falta `mkfs.ext4`; los
 checks de host se omiten si faltan `debugfs`/`e2fsck`. Limitaciones: sin
 journal ni consistencia ante caídas, htree rechazado, escrituras offset como
 lectura+splice+reescritura y `flush` no-op en virtio-blk legacy.
@@ -404,7 +405,7 @@ Necesita busybox (al menos `bb` y `bb sh`): si el initramfs no lleva
 Arranca la ESP, ejecuta `bb sh /usr/opt/xpm/xpm-local.sh` y exige `xpm 0.1.1`,
 `XPM-VERSION=0`, `XPM-INSTALL=0`, el symlink instalado
 `xaudit-link -> xaudit-hello`, el payload `payload` y el marcador final
-`XPM-SMOKE-DONE`. El script versionado `userland/xpm-local.sh`, copiado por
+`XPM-SMOKE-DONE`. El script versionado `userland/linux/xpm-local.sh`, copiado por
 `userland/build.sh`, escribe la configuración de xpm y ejecuta versión,
 instalación del `.xp` y comprobaciones; el binario dinámico, sus bibliotecas y
 el paquete viven en el fixture externo `cache/xpm/xpm-local` (`bin/xpm`,
@@ -426,7 +427,7 @@ partir del paquete externo
 `cache/xpm/xpm-local/share/xaudit-hello-1.0.0-1-x86_64.xp`: escribe `xaudit.db`
 (tar gzip determinista con la entrada `xaudit/xaudit-hello 1.0.0-1`) y sirve el
 repositorio en `0.0.0.0:45680`. Arranca QEMU con red user-mode y virtio-net
-legacy (`10.0.2.2` como host), inyecta `userland/xpm-net.sh` en una copia
+legacy (`10.0.2.2` como host), inyecta `userland/linux/xpm-net.sh` en una copia
 temporal del initramfs de la ESP y ejecuta el script con `bb sh`; la ESP
 versionada no se modifica y el temporal se borra al terminar. El guest configura
 una raíz temporal y el repositorio `http://10.0.2.2:45680`, ejecuta el binario

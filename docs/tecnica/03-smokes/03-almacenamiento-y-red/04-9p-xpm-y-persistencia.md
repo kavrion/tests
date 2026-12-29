@@ -65,8 +65,10 @@ real. Arranca la ESP, espera `kernel> `, ejecuta
 `XPM-INSTALL=0`, el symlink instalado `xaudit-link -> xaudit-hello`, el payload
 `payload` y el marcador final `XPM-SMOKE-DONE`.
 
-El script versionado `userland/xpm-local.sh`, que `userland/build.sh` copia a
-`/usr/opt/xpm`, exporta `LD_LIBRARY_PATH=/usr/opt/xpm/lib`, prepara la raíz
+El script versionado `userland/linux/xpm-local.sh`, que `userland/build.sh`
+(gateado: por defecto sale rc=2; usar `KAVRION_ABI=linux` o
+`KAVRION_BUILD_LINUX_FIXTURES=1`) copia a `/usr/opt/xpm`, exporta
+`LD_LIBRARY_PATH=/usr/opt/xpm/lib`, prepara la raíz
 temporal `/tmp/xpmsmoke/root` y escribe la configuración con
 `root_dir = /tmp/xpmsmoke/root`, `db_path`, `cache_dir`, `log_file`, `gpg_dir`,
 `sig_level = "never"`, `scriptlet_mode = "skip"` y `parallel_downloads = 1`, y
@@ -119,8 +121,9 @@ genera un repositorio `xaudit` a partir del paquete externo
 guest ve el host como `10.0.2.2` y usa el binario pristine
 `/usr/opt/xpm/bin/xpm`.
 
-**Inyección y ejecución.** El script versionado `userland/xpm-net.sh` se
-inyecta en una copia temporal de la ESP (dentro de
+**Inyección y ejecución.** El script versionado `userland/linux/xpm-net.sh`
+(enlace simbólico en `userland/xpm-net.sh`) se inyecta en una copia temporal
+de la ESP (dentro de
 `EFI/BOOT/initramfs.cpio`, en `usr/opt/xpm/xpm-net.sh`) antes de arrancar; la
 ESP de `esp/` no se modifica y el temporal se borra al terminar. El guest crea
 una raíz temporal en `/tmp/xpmnet`, escribe la configuración con el repositorio

@@ -4,8 +4,9 @@
 
 ## 2. Estado actual
 
-Estado del repositorio: los cambios están commiteados y mergeados a
-`main`/`dev`; el árbol de trabajo local está limpio.
+Estado del árbol: la pasada actual de extracción/neutralización (2026-12-29)
+está commiteada y pusheada a `dev` (sin merge a `main`); los cortes anteriores se
+conservan como referencia histórica.
 
 Corte de diciembre de 2026. La matriz está pensada para ejecutarse en TCG y,
 cuando existe, en KVM; las funcionalidades de F2 y F3 ya están integradas en el
@@ -20,20 +21,31 @@ No hay CI remoto: todas las pruebas y verificaciones se ejecutan en local; los
 workflows del workspace solo pueden ser `workflow_dispatch` manuales y no se
 depende de ellos.
 
-Validación local de referencia (2026-12-29, extracción de semántica Linux
-residual y KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
---test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
-`abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
-`kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
-`kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
-`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
-`cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
---offline`, UEFI native-only `--features uefi` y `repos/packaging/tests/run.sh`
-OK; `mkxiso` no re-ejecutado tras la última oleada (785/786 previo, caso 629
-preexistente); no ejecutados smokes QEMU/libvirt/E2E, builds de ISO ni
-`xpm`/`xpkg`/`xpm-aur`. Deuda conocida: `userland/compositor.rs` aún usa
-constantes DRM antiguas (fuera de los tests del workspace) y debe actualizarse
-al modelo neutral/`abi-linux`.
+Validación local de referencia (2026-12-29, extracción/neutralización de
+semántica Linux residual en core/services/net/fs/gfx/drivers/fd y guard):
+`cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
+**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
+`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
+`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
+`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
+84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
+`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest); `cargo
+fmt --check`, clippy host/bare-metal/UEFI y builds release native-only/UEFI
+(`--features uefi,abi-linux`) OK; `repos/packaging/tests/run.sh` OK. Los
+fixtures Linux fuente viven en `userland/linux/` y `userland/build.sh` está
+gateado: por defecto sale rc=2; usar
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`). El compositor ya define su uAPI DRM Linux
+local y compila en el build Linux explícito. No se ejecutaron smokes
+QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` ni
+`xpm`/`xpkg`/`xpm-aur`; última pasada histórica de `mkxiso`: 785/786 (caso 629
+preexistente). Deuda residual: modelo POSIX de sesión/tty/fork en services, DAC
+chmod/chown en `services/vfs/permissions.rs`, nombres de opciones tmpfs en
+`services/fd/mount.rs`, rutas/sysfs DRM en services, `ping_group_range` en
+services, UTS names/comments, catálogo devfs de test-support, `signed=false`,
+`TASK_SPAWN` reservado, timers/yield KNA, userland ring 3 nativo, ARM/microkernel
+y release firmado/hardware.
 
 Validación histórica (2026-12-20): ejecutó
 `scripts/ci-release-matrix.sh` con **16 PASS / 0 FAIL / 7 SKIP** (pasos
@@ -155,7 +167,7 @@ una raíz temporal y valida versión, salida 0, symlink y payload;
 share `host0`. Ambos están verdes en la matriz (`XPM=1`, `PERSIST=1`). F3.2-a/b
 añade `xpm-net-smoke.py` (`XPMNET=1`): genera un repositorio `xaudit` desde el
 paquete externo, lo sirve en `0.0.0.0:45680` sobre HTTP plano, inyecta
-`userland/xpm-net.sh` en una copia temporal del initramfs y valida con el `xpm`
+`userland/linux/xpm-net.sh` en una copia temporal del initramfs y valida con el `xpm`
 pristine `-Sy`, `-Ss xaudit-hello` e instalación de `xaudit-hello`
 (`XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`,
 `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, la entrada

@@ -25,7 +25,7 @@ Pasos, en orden:
 | 2d | GPU | `gpu-smoke.py` | `GPU` | `GPU=0` lo omite; se omite si falta `python3`, la imagen no es una ESP o `QEMU -device help` no anuncia `virtio-gpu-pci`; añade `virtio-gpu-pci,disable-legacy=on` y exige `kernel: virtio-gpu ok width=... height=...`, `kernel: drm backend=virtio-gpu`, `kernel: drm ok`, `card0` y los marcadores del fixture `drm`. |
 | 2e | input | `input-smoke.py` | `INPUT` | `INPUT=0` lo omite; se omite si falta `python3`, la imagen no es una ESP o `QEMU -device help` no anuncia `virtio-keyboard-pci`; añade `virtio-keyboard-pci,disable-legacy=on` y un socket de monitor, exige `kernel: virtio-input name=...`, ejecuta el builtin `input`, inyecta `sendkey a` y exige `input: name=`, `input: bits ok`, `input: key ok`, `input: ok` e `input: status=0`. |
 | 2e2 | xhci input | `xhci-input-smoke.py` | `XHCI` | `XHCI=0` (por defecto) lo omite; con `XHCI=1` arranca con `qemu-xhci` + `usb-kbd` (sin `virtio-keyboard-pci`), exige `kernel: virtio-input none` y `kernel: xhci ready`, ejecuta el builtin `input`, inyecta `sendkey a` y exige `input: name=xhci-kbd`, `input: bits ok`, `input: key ok`, `input: ok` e `input: status=0`, rechazando `kernel: xhci error`/`input: fail`. Se omite si falta `python3`, la imagen no es una ESP o QEMU no anuncia `qemu-xhci`/`usb-kbd`. |
-| 2f | compositor | `compositor-smoke.py` | `COMPOSITOR` | `COMPOSITOR=0` lo omite; se omite si falta `python3`, la imagen no es una ESP, `QEMU -device help` no anuncia `virtio-gpu-pci` o el cpio no lleva `bin/compositor`. Arranca con `virtio-gpu-pci,disable-legacy=on`, exige `kernel: virtio-gpu ok width=... height=...`, `kernel: drm backend=virtio-gpu`, `kernel: drm ok` y ejecuta el builtin `compositor`; marcadores `compositor: drm ok`, `render ok`, `flip ok`, `ok` y `status=0`. El fixture compone terminal/editor/monitor, copia con `pitch / 4` y presenta con `ADDFB2`/`SETCRTC`/`PAGE_FLIP`. |
+| 2f | compositor | `compositor-smoke.py` | `COMPOSITOR` | `COMPOSITOR=0` lo omite; se omite si falta `python3`, la imagen no es una ESP, `QEMU -device help` no anuncia `virtio-gpu-pci` o el cpio no lleva `bin/compositor`. Arranca con `virtio-gpu-pci,disable-legacy=on`, exige `kernel: virtio-gpu ok width=... height=...`, `kernel: drm backend=virtio-gpu`, `kernel: drm ok` y ejecuta el builtin `compositor`; marcadores `compositor: drm ok`, `render ok`, `flip ok`, `ok` y `status=0`. El fixture `userland/linux/compositor.rs` (uAPI DRM Linux local; compilado con `KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`) compone terminal/editor/monitor, copia con `pitch / 4` y presenta con `ADDFB2`/`SETCRTC`/`PAGE_FLIP`. |
 | 3 | virtio | `virtio-smoke.py` | `VIRTIO` | `VIRTIO=0` lo omite; si falta `python3`, se omite con aviso. |
 | 4 | ext4 | `ext4-smoke.py` | `EXT4` | `EXT4=0` lo omite; se omite si falta `mkfs.ext4` o `python3`. |
 | 4b | ext4 rw | `ext4-rw-smoke.py` | `EXT4RW` | `EXT4RW=0` lo omite; se omite si falta `mkfs.ext4` o `python3`; el fixture `ext4rw` se compila/empaqueta siempre y los checks de host con `debugfs`/`e2fsck` se omiten si faltan. |
@@ -73,7 +73,8 @@ se ejecutan a mano y sus requisitos están en `qemu/README.md` y en las
 subpáginas citadas.
 
 Los smokes fbcon, drm, gpu y compositor también usan la ESP y `ACCEL=tcg` en la matriz;
-`compositor` necesita además el rlib de `kernel-gfx` en `build.sh` y el
+`compositor` necesita además el rlib de `kernel-gfx` en `build.sh` (ejecutado
+con `KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`) y el
 `bin/compositor` empaquetado; si el cpio no lo lleva, el smoke imprime
 `skipped (fixture bin/compositor missing)` y sale con 0.
 `drm` depende de que el kernel registre `/dev/dri/card0` y de que el fixture
@@ -250,12 +251,21 @@ La matriz siguiente es la completa y se ejecuta en local antes de release; no
 hay CI remoto. F0/L0 solo cubre TCG/KVM con 2 vCPU y 2 GiB.
 
 Validación local de referencia (2026-12-29): `cargo test --workspace --offline
---no-fail-fast -- --test-threads=1` = **3006 passed, 0 failed, 1 ignored**;
-fmt/clippy host/bare-metal/UEFI, `cargo xtask uefi --release --offline`, UEFI
-native-only `--features uefi` y `repos/packaging/tests/run.sh` OK; `mkxiso` no
-re-ejecutado (785/786 previo, caso 629 preexistente); no ejecutados smokes
-QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios están
-commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+--no-fail-fast -- --test-threads=1` = **3067 passed, 0 failed, 1 ignored**
+(`kavrion-abi` 33, `abi-native` 3, `abi-linux` 811 = 50 contrato + 761
+adaptador y 50 standalone, `kernel-boot` 3, `kernel-core` 231 lib + 25 de
+arquitectura, `kernel-services` 703, `kernel-fs` 285, `kernel-net` 168 = 82
+unit + 86 integración, `kernel-gfx` 84 = 59 unit + 25 integración,
+`kernel-drivers` 404, `kernel-libs` 61, `kernel-user` 22, `kernel-tools` 6,
+`kernel` 5 default y 5 con `abi-linux`, `libs/ext4-ro` 120,
+`libs/free-list-alloc` 14, `kma` 88 + 1 doctest); fmt/clippy host/bare-metal/
+UEFI y builds release native-only/UEFI OK; `repos/packaging/tests/run.sh` OK.
+`userland/build.sh` está gateado: por defecto sale rc=2; el build Linux
+explícito usa `KAVRION_ABI=linux` (o `KAVRION_BUILD_LINUX_FIXTURES=1`), con
+fixtures fuente en `userland/linux/` y compositor compilado en ese build. No
+ejecutados smokes QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso`
+(última pasada previa 785/786, caso 629 preexistente) ni
+`xpm`/`xpkg`/`xpm-aur`. La pasada actual está commiteada y pusheada a `dev` (sin merge a `main`).
 
 Validación histórica (2026-12-20): `scripts/ci-release-matrix.sh`
 pasó con **16 PASS / 0 FAIL / 7 SKIP** (opt-in o sin rootfs F6 cacheado), el

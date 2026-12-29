@@ -2,13 +2,17 @@
 
 [← Índice](../README.md) · [Anterior: shell y fixtures](03-shell-y-fixtures.md) · [Siguiente: stack, kernel y verificación →](05-stack-kernel-verificacion.md)
 
+Los fuentes de los fixtures (`*.rs`, `linux/pthread.c`) viven en `linux/`; el build
+Linux explícito se ejecuta con `KAVRION_ABI=linux bash repos/tests/userland/build.sh`
+(o `KAVRION_BUILD_LINUX_FIXTURES=1`), porque `build.sh` por defecto sale rc=2.
+
 ## Fixtures de red, PTY, pthread y busybox
 
 ### `pty`: terminal virtual y `bash -i`
 
 `pty` es el fixture del Bloque 6. No hay binario oculto: la shell hace `fork`
 y el hijo ejecuta `execve(59, "/bin/pty", ["pty", NULL])`; el programa es
-`pty.rs` y enlaza con `user.ld` como el resto. Secuencia:
+`linux/pty.rs` y enlaza con `user.ld` como el resto. Secuencia:
 
 1. `openat(257, AT_FDCWD, "/dev/ptmx", O_RDWR)`; si falla imprime
    `pty: fail open-master <errno>` (por ejemplo, `2`/ENOENT si falta el nodo).
@@ -208,7 +212,7 @@ prueba colores ni readline completo.
 ### `pthread`: hilos glibc del Bloque 7
 
 `pthread` es el fixture del Bloque 7 (hilos reales y futex compartido). Es el
-único fixture en C: `pthread.c` se compila con `gcc`/`cc -O2 -pthread` contra la
+único fixture en C: `linux/pthread.c` se compila con `gcc`/`cc -O2 -pthread` contra la
 glibc del host (2.44, la misma que `cache/rootfs`) y queda enlazado
 dinámicamente, con interpreter `/lib64/ld-linux-x86-64.so.2` y
 `NEEDED libc.so.6` (glibc 2.34+ ya incluye pthread en libc; no se necesita

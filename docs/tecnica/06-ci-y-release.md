@@ -32,19 +32,28 @@ uefi-offline + smokes/matriz aplicables + screenshot + ABI del nivel actual.
 ## 1bis. Validación local de referencia (2026-12-29)
 
 - **Host:** `cargo test --workspace --offline --no-fail-fast --
-  --test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
-  `abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
-  `kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
-  `kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
-  `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
-  `cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
-  --offline`, UEFI native-only `--features uefi` y
+  --test-threads=1` = **3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
+  `abi-native` 3, `abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone,
+  `kernel-boot` 3, `kernel-core` 231 lib + 25 de arquitectura,
+  `kernel-services` 703, `kernel-fs` 285, `kernel-net` 168 = 82 unit + 86
+  integración, `kernel-gfx` 84 = 59 unit + 25 integración, `kernel-drivers`
+  404, `kernel-libs` 61, `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default
+  y 5 con `abi-linux`, `libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma`
+  88 + 1 doctest); `cargo fmt --check`, clippy host/bare-metal/UEFI, builds
+  release native-only y UEFI (`--features uefi,abi-linux`), `cargo tree -p
+  kernel` (default sin `abi-linux`; con feature lo incluye) y
   `repos/packaging/tests/run.sh` OK.
-- **No re-ejecutado tras la oleada:** `mkxiso` (última ejecución 785/786, caso
-  629 preexistente), smokes QEMU/libvirt/E2E, builds de ISO y
-  `xpm`/`xpkg`/`xpm-aur`.
-- **Estado del repositorio:** cambios commiteados y mergeados a `main`/`dev`;
-  árbol de trabajo limpio.
+- **Fixtures Linux:** `userland/build.sh` por defecto sale rc=2 con
+  instrucciones; el build explícito `KAVRION_ABI=linux bash
+  repos/tests/userland/build.sh` (o `KAVRION_BUILD_LINUX_FIXTURES=1`) genera
+  `build/compositor.elf` y `build/initramfs.cpio`. Los fixtures fuente viven
+  en `userland/linux/` y los scripts de la raíz son enlaces simbólicos a
+  `linux/`; `compositor.rs` define su uAPI DRM Linux local y compila en el
+  build explícito.
+- **No re-ejecutado tras la oleada:** smokes QEMU/libvirt/E2E, builds de ISO,
+  `xtask image`, `mkxiso` (última ejecución previa 785/786, caso 629
+  preexistente) y `xpm`/`xpkg`/`xpm-aur`.
+- **Estado del árbol:** la pasada actual está commiteada y pusheada a `dev` (sin merge a `main`); los cortes anteriores son referencia histórica.
 
 ### Validación histórica (2026-12-20)
 

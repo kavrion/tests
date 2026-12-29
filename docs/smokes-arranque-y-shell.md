@@ -318,7 +318,7 @@ orden) más el prompt siguiente. El builtin `dyn` de la shell hace `fork` +
 dinámico cuyo `PT_INTERP` es `/lib64/ld-linux-x86-64.so.2`, imprime
 `hello dynamic\n` y sale con 0, y el padre cosecha con `wait4(WNOHANG)` +
 `sched_yield` e imprime `dyn: status=<code>` (con ` raw=<status>` si el hijo
-muere por señal). El builtin vive en `userland/shell.rs`; no hay un binario
+muere por señal). El builtin vive en `userland/linux/shell.rs`; no hay un binario
 `/bin/dyn` en el cpio. Antes de arrancar, el smoke inspecciona
 `EFI/BOOT/initramfs.cpio` (formato `newc`) y falla con un mensaje claro si falta
 la closure dinámica (`usr/bin/hello-dyn`, `lib64/ld-linux-x86-64.so.2` o

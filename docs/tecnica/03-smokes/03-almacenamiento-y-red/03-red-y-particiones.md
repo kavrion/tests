@@ -14,14 +14,14 @@ esperan `kernel> ` y usan los builtins `net` y `tcp` de la shell, que hacen
 
 - `net-smoke.py` levanta un servidor UDP de eco en `0.0.0.0:45678`, envía `net`
   y exige `net: ok`, `net: status=0` y el prompt siguiente. El fixture
-  `userland/net.rs` crea un socket UDP, hace `bind(0.0.0.0:0)`, valida el puerto
+  `userland/linux/net.rs` crea un socket UDP, hace `bind(0.0.0.0:0)`, valida el puerto
   efímero y la familia con `getsockname`, envía `ping` a `10.0.2.2:45678` con
   `sendto` y bloquea en `recvfrom` hasta recibir `pong`; comprueba que el origen
   es `10.0.2.2:45678`. El smoke exige además que el servidor haya recibido al
   menos un datagrama.
 - `tcp-smoke.py` levanta un servidor TCP de eco en `0.0.0.0:45679`, envía `tcp`
   y exige `tcp: ok`, `tcp: status=0` y el prompt siguiente. El fixture
-  `userland/tcp.rs` crea un socket TCP, conecta a `10.0.2.2:45679` con un bucle
+  `userland/linux/tcp.rs` crea un socket TCP, conecta a `10.0.2.2:45679` con un bucle
   acotado que reintenta `EAGAIN` y cede con `sched_yield`, escribe `ping` con
   `write` (reintentando `EAGAIN`), lee `pong` con `read` bloqueante y cierra. El
   smoke exige que el servidor haya recibido el `ping`.

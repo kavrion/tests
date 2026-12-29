@@ -5,8 +5,9 @@ consola y shell, ABI, red virtual, almacenamiento, paquetes `xpm`, gráficos
 e2e y laboratorio de hardware. No es un crate del workspace: se ejecuta con
 scripts de `qemu/` y `python3`.
 
-Los cambios están commiteados y mergeados a `main`/`dev`; el árbol de trabajo
-está limpio.
+Estado del árbol: la pasada actual de extracción/neutralización de semántica
+Linux (2026-12-29) está commiteada y pusheada a `dev` (sin merge a `main`); los cortes
+anteriores se conservan como referencia histórica.
 
 **Estado:** F0 completo; aceptación F1; F2.1 cerrado; Bloques 3, 4, 6 y 7
 integrados; F3.1-a/b/c, F3.2, F3.2-a/b, F3.3-a/b/c y F3.4 cerrados; ext4 RW
@@ -23,20 +24,37 @@ no usan Internet ni DNS externo. La identidad visible es X + kernel Kavrion
 `/etc/issue` `X (Kavrion)`, `/proc/version` `Kavrion version 0.1.0-kavrion
 (Kavrion) #1 Kavrion 0.1.0`, `uname -s` `Linux` por ABI).
 
-Validación local de referencia (2026-12-29, extracción de semántica Linux
-residual y KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
---test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
-`abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
-`kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
-`kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
-`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
-`cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
---offline`, UEFI native-only `--features uefi` y `repos/packaging/tests/run.sh`
-OK; `mkxiso` no re-ejecutado tras la última oleada (785/786 previo, caso 629
-preexistente); no ejecutados smokes QEMU/libvirt/E2E, builds de ISO ni
-`xpm`/`xpkg`/`xpm-aur`. Deuda conocida del repo: `userland/compositor.rs` aún
-usa constantes DRM antiguas (fuera de los tests del workspace) y debe
-actualizarse al modelo neutral/`abi-linux`.
+Validación local de referencia (2026-12-29, extracción/neutralización de
+semántica Linux residual en core/services/net/fs/gfx/drivers/fd y guard):
+`cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
+**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
+`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
+`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
+`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
+84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
+`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest). Pasaron
+`cargo fmt --check`, clippy host/bare-metal/UEFI, los builds release
+native-only y UEFI (`--features uefi,abi-linux`), `cargo tree -p kernel`
+(default sin `abi-linux`; con feature lo incluye), `repos/packaging/tests/run.sh`
+OK. `repos/tests/userland/build.sh` está gateado: sin entorno sale rc=2 con
+instrucciones y no compila/empaqueta; el build explícito con
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`) genera `build/compositor.elf` y
+`build/initramfs.cpio`. Los fixtures fuente Linux viven en `userland/linux/`
+(`*.rs`, `pthread.c`, `gpg-smoke.sh`, `tls-smoke.sh`, `xpm-*.sh`) y los scripts
+de la raíz de `userland/` son enlaces simbólicos a `linux/`; `compositor.rs`
+define su uAPI DRM Linux local y compila en el build Linux explícito. No se
+ejecutaron smokes QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` ni
+`xpm`/`xpkg`/`xpm-aur`; la última pasada histórica de `mkxiso` dio 785/786
+(caso 629 preexistente). La deuda residual honesta está en `HANDOFF.md` y en
+[`docs/guia/05-tests-host-y-mantenimiento.md`](docs/guia/05-tests-host-y-mantenimiento.md):
+modelo POSIX de sesión/tty/fork en services, DAC chmod/chown en
+`services/vfs/permissions.rs`, nombres de opciones tmpfs en
+`services/fd/mount.rs`, rutas/sysfs DRM en services, `ping_group_range` en
+services, UTS names/comments, catálogo devfs de test-support, `signed=false` en
+`abi-linux.toml`, `TASK_SPAWN` reservado, timers/yield KNA, userland ring 3
+nativo, ARM/microkernel y release firmado/hardware.
 
 Validación histórica (2026-12-20): `scripts/ci-release-matrix.sh` pasó con
 **16 PASS / 0 FAIL / 7 SKIP** (pasos opt-in o sin rootfs F6 cacheado), dos

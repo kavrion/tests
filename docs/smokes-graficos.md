@@ -30,7 +30,7 @@ serie. El `screendump` final debe ser monocromo (sin bandas de color ni restos d
 
 ## DRM y virtio-gpu (F4.1/F4.1b)
 
-F4.1 añade el fixture `userland/drm.rs` y el smoke `qemu/drm-smoke.py`. El
+F4.1 añade el fixture `userland/linux/drm.rs` y el smoke `qemu/drm-smoke.py`. El
 backend DRM de memoria registra `/dev/dri/card0` de forma incondicional en el
 arranque (`kernel: drm ok`); el smoke comprueba que `ls /dev/dri` lista
 `card0`, ejecuta el builtin `drm` y exige en orden `drm: version ok`,
@@ -48,7 +48,7 @@ buffers y el recuento de mappings de una VMA de dispositivo.
 
 ## virtio-input (F4.2b)
 
-F4.2b añade el fixture `userland/input.rs` y `qemu/input-smoke.py`. El kernel
+F4.2b añade el fixture `userland/linux/input.rs` y `qemu/input-smoke.py`. El kernel
 sondea el teclado moderno `1af4:1052`, registra `/dev/input/event0` (major 13,
 minor 64, modo `0600`) y publica `kernel: virtio-input name=<nombre>`; sin
 dispositivo registra `kernel: virtio-input none` o `error`. El fixture verifica
@@ -59,7 +59,7 @@ obligatorios: `input: name=...`, `input: bits ok`, `input: key ok`, `input: ok`
 e `input: status=0`. La matriz lo controla con `INPUT` (1 por defecto) y lo
 omite si QEMU no anuncia `virtio-keyboard-pci`.
 
-F5 añade el fallback xHCI (`userland/input.rs` reutilizado y
+F5 añade el fallback xHCI (`userland/linux/input.rs` reutilizado y
 `qemu/xhci-input-smoke.py`): QEMU arranca con `qemu-xhci` + `usb-kbd` y sin
 `virtio-keyboard-pci`; el kernel publica `/dev/input/event0` desde el
 controlador xHCI (`kernel: xhci ready`, nombre `xhci-kbd`) y el smoke exige los
@@ -68,9 +68,12 @@ activa con `XHCI=1` (0 por defecto) y rechaza `kernel: xhci error`.
 
 ## Compositor de usuario (F4.3)
 
-F4.3 añade el fixture `userland/compositor.rs`, `userland/user-compositor.ld`
-y `qemu/compositor-smoke.py`. El fixture enlaza el rlib real de `kernel-gfx`
-para `x86_64-unknown-none` y presenta una escena determinista de terminal,
+F4.3 añade el fixture `userland/linux/compositor.rs`, `userland/user-compositor.ld`
+y `qemu/compositor-smoke.py`. El fixture define su uAPI DRM Linux local (sin
+importar el antiguo `kernel_gfx::drm::*`) y compila en el build Linux explícito
+(`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`; por defecto
+`build.sh` sale rc=2). Enlaza el rlib real de `kernel-gfx` para
+`x86_64-unknown-none` y presenta una escena determinista de terminal,
 editor y monitor: `Compositor` compone la superficie de 640x400,
 `copy_screen_to` la copia al dumb buffer con `pitch / 4`, y
 `ADDFB2`/`SETCRTC`/`PAGE_FLIP` publican el framebuffer. Después relee píxeles
