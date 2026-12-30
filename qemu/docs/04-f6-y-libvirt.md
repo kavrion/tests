@@ -40,7 +40,7 @@ OVMF 4m (`/usr/share/edk2/x64/OVMF_CODE.4m.fd` + `OVMF_VARS.4m.fd`),
 
 ```bash
 python3 repos/tests/qemu/libvirt-live-smoke.py \
-  --iso out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso \
+  --iso out/kavrion-online-final5/kavrion-2026.12.20-x86_64.iso \
   --phase all --keep --workdir /tmp/kav-all --timeout-install 1500
 ```
 
@@ -57,13 +57,13 @@ en `--workdir` si se pasa `--keep` (o siempre en caso de fallo):
 `*-serial.log`, `disk.qcow2`, XML de los dominios, `live-screen.ppm` y
 `x-install.json`/`x-install.env`.
 
-**Última validación registrada (2026-12-25):** ISO
-`out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso` (871.362.560 bytes,
+**Última validación registrada (2026-12-30):** ISO
+`out/kavrion-online-final5/kavrion-2026.12.20-x86_64.iso` (821.641.216 bytes,
 SHA-256
-`bb7c9166efcc76690623df12dda4ddad0a54dc50f8584d3664b7c623cb87e038`,
-systemd 263-1), reproducible bit a bit con `out/kavrion-live-final70/`.
+`d25cac3d31d7b29eb6ba766e00b23d1861d13e0cab42234bc4e821c9ecd56fd5`,
+systemd 263-1), reproducible bit a bit con `out/kavrion-online-final6/`.
 `--phase all` pasó `live`, `auto` (`core`, `X_AUR_TOOLS=0`) e `installed`;
-evidencia en `.local/tmp/final69-all/`. `ps2-tui-smoke.py` recorre el
+evidencia en `.local/tmp/final5-live/`. `ps2-tui-smoke.py` recorre el
 configurador completo con teclado PS/2/VGA hasta la confirmación de dualboot,
 y `smp-park-smoke.py` valida 12 y 16 vCPU (`ap parked/online=11/11` y `15/15`). El `screendump` final del TUI y la captura live de libvirt son monocromos (sin bandas de color).
 
@@ -98,7 +98,5 @@ contraseña y con autologin funciona (Hyprland 0.57.2 + Quickshell; `hyprctl
 version` responde). La limitación previa de `dbus-broker` de usuario quedó
 resuelta en el kernel (`SCM_RIGHTS` compartido, `FIONREAD` de inotify,
 notificación en `listen` y registro actualizado en `rename` de sockets Unix).
-No se re-ejecutaron smokes QEMU/libvirt/E2E, builds de ISO ni `mkxiso` tras
-la oleada del 2026-12-29; la validación vigente de host está en
-[`../../README.md`](../../README.md). Quedan pendientes el release firmado de
+En el cierre 2026-12-30 se ejecutaron smokes QEMU/libvirt/E2E y el doble build ISO `final5`/`final6` reproducible (ver HANDOFF)../../README.md`](../../README.md). Quedan pendientes el release firmado de
 producción y la validación en hardware físico UEFI/Secure Boot/TPM.

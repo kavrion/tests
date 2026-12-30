@@ -14,7 +14,7 @@ CPUs, RAM, discos y UKI llega en fases posteriores.
 | `fmt` | `cargo fmt --all -- --check` | sin diferencias | — |
 | `clippy` | `cargo clippy --workspace --all-targets --offline -- -D warnings` | sin warnings | — |
 | `clippy-uefi` | `cargo clippy -p kernel --target x86_64-unknown-uefi --features uefi --bin kernel-uefi --offline -- -D warnings` | sin warnings | — |
-| `host` | `cargo test --workspace --offline` | todos los tests de host verdes (referencia 2026-12-29: 3067 passed, 0 failed, 1 ignored) | log local |
+| `host` | `cargo test --workspace --offline` | todos los tests de host verdes (referencia 2026-12-30: 3251 passed, 0 failed, 7 ignored) | log local |
 | `packaging` | `bash repos/packaging/tests/run.sh` | tests de empaquetado verdes | log local |
 | `uefi-offline` | `CARGO_NET_OFFLINE=true cargo xtask uefi --release` | existe `target/x86_64-unknown-uefi/release/kernel-uefi.efi` | PE UEFI |
 | `boot-tcg` | `SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh` | `kernel: boot ok` + líneas ACPI/GOP/memoria | log serie |

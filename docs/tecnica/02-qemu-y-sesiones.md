@@ -13,7 +13,7 @@ las técnicas de depuración. El índice del catálogo de pruebas está en
 Comando base del smoke test:
 
 ```bash
-qemu-system-x86_64 -machine q35 -m 2G -smp 1 \
+qemu-system-x86_64 -machine q35 -m 8G -smp 1 \
   -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
   -drive if=pflash,format=raw,file="$OVMF_VARS" \
   -drive format=raw,file="$IMAGE" \

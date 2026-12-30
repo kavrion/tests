@@ -170,7 +170,7 @@ Límites vigentes que no bloquean estos smokes:
   `kernel: enosys` observado fue `467` (`open_tree_attr`), benigno. Esa
   validación no reejecuta Mesa/Wayland; los resultados de §3 y §4 corresponden
   al kernel release del 2026-12-15. La validación local de referencia vigente
-  (2026-12-29) y la histórica del 2026-12-20 (matriz 16 PASS / 0 FAIL / 7 SKIP,
+  (2026-12-30) y la histórica del 2026-12-20 (matriz 16 PASS / 0 FAIL / 7 SKIP,
   ISO online reproducible y E2E `core`/`full`+Hyprland) están en
   [`docs/guia/02-estado-actual.md`](../../guia/02-estado-actual.md) §2.
 - DRM/KMS mantiene las limitaciones documentadas en la documentación externa

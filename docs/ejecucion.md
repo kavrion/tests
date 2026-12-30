@@ -44,7 +44,7 @@ python3 repos/tests/qemu/drm-smoke.py esp
 python3 repos/tests/qemu/gpu-smoke.py esp
 python3 repos/tests/qemu/input-smoke.py esp
 XHCI=1 python3 repos/tests/qemu/xhci-input-smoke.py esp
-python3 repos/tests/qemu/ps2-tui-smoke.py out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso
+python3 repos/tests/qemu/ps2-tui-smoke.py out/kavrion-online-final5/kavrion-2026.12.20-x86_64.iso
 
 # Solo el compositor F4.3 (kernel-gfx sobre dumb buffer + ADDFB2/SETCRTC/flip)
 python3 repos/tests/qemu/compositor-smoke.py
@@ -239,7 +239,7 @@ python3 qemu/gpu-smoke.py ../../esp
 python3 qemu/compositor-smoke.py ../../esp
 python3 qemu/input-smoke.py ../../esp
 XHCI=1 python3 qemu/xhci-input-smoke.py ../../esp
-python3 qemu/ps2-tui-smoke.py ../../../out/kavrion-live-final69/kavrion-2026.12.20-x86_64.iso
+python3 qemu/ps2-tui-smoke.py ../../../out/kavrion-online-final5/kavrion-2026.12.20-x86_64.iso
 python3 qemu/virtio-smoke.py ../../esp
 python3 qemu/ext4-smoke.py ../../esp
 python3 qemu/ext4-rw-smoke.py ../../esp
