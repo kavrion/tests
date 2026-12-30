@@ -106,7 +106,7 @@ matriz y el caso especial de `BASH` están en
   no hace preflight y falla si la imagen no lo lleva.
 - `xpm-net-smoke.py` genera un repositorio `xaudit` temporal y lo sirve en
   `0.0.0.0:45680`; arranca QEMU con red user-mode y virtio-net legacy, inyecta
-  `userland/xpm-net.sh` en una copia temporal del initramfs, sincroniza, busca
+  `userland/linux/xpm-net.sh` en una copia temporal del initramfs, sincroniza, busca
   e instala `xaudit-hello` por HTTP plano (`sig_level`/`database_sig_level=
   "never"`) y no modifica `esp/`. Si el puerto está ocupado, falla antes de
   arrancar QEMU; si falta la cache o el fixture busybox, se omite.
@@ -125,11 +125,13 @@ matriz y el caso especial de `BASH` están en
   ok`/`share ok`, aunque sigue aceptando `filemap: cpio skip` como
   compatibilidad.
 - Los smokes no descargan fixtures: `busybox` y `pthread.elf` son opcionales y
-  los genera o deja el usuario; `userland/build.sh` empaqueta la closure de
-  `cache/rootfs` y, si existe, el bundle `cache/xpm/xpm-local` con el script
-  versionado `xpm-local.sh`; `xpm-net.sh` lo inyecta `xpm-net-smoke.py` en una
-  copia temporal del initramfs. El detalle está en las subpáginas de
-  [03-smokes.md](03-smokes.md).
+  los genera o deja el usuario; `userland/build.sh` está gateado al ABI Linux
+  (por defecto sale rc=2 con instrucciones; usar `KAVRION_ABI=linux` o
+  `KAVRION_BUILD_LINUX_FIXTURES=1`), con fuentes en `userland/linux/`, y
+  empaqueta la closure de `cache/rootfs` y, si existe, el bundle
+  `cache/xpm/xpm-local` con el script versionado `linux/xpm-local.sh`;
+  `linux/xpm-net.sh` lo inyecta `xpm-net-smoke.py` en una copia temporal del
+  initramfs. El detalle está en las subpáginas de [03-smokes.md](03-smokes.md).
 
 ## 6. Depuración de la consola
 

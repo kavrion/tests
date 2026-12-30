@@ -126,38 +126,44 @@ kernel-tests/
     │   ├── 03-shell-y-fixtures.md
     │   ├── 04-red-pty-pthread-busybox.md
     │   └── 05-stack-kernel-verificacion.md
-    ├── build.sh           # Compila los .rs, crea el cpio y lo verifica
+    ├── build.sh           # Gateado (rc=2 por defecto): compila/empaqueta solo con KAVRION_ABI=linux
     ├── user.ld            # Linker script: entry 0x400000, R-X y RW, .bss
     ├── user-compositor.ld # Linker script F4.3: + arena NOBITS en ventana alta
-    ├── hello.rs           # Fixture de compatibilidad con int 0x80
-    ├── shell.rs           # init interactivo; builtins (incl. mount/umount/sync/write) y lanzadores
-    ├── echo.rs            # /bin/echo con argc/argv en el stack inicial
-    ├── spin.rs            # /bin/spin: bucle sin syscalls para preempción
-    ├── fpu.rs             # /bin/fpu: XMM0..XMM7 a través de syscalls y spin
-    ├── sig.rs             # /bin/sig: rt_sigaction, rt_sigreturn y SIG_IGN
-    ├── polltest.rs        # /bin/polltest: poll y epoll_wait bloqueantes
-    ├── highmem.rs         # /bin/highmem: región alta, mmap y SIGSEGV
-    ├── filemap.rs         # /bin/filemap: mmap file-backed, MAP_SHARED/msync/mprotect y pins compartidos
-    ├── fsat.rs            # /bin/fsat: *at con dirfd real
-    ├── xattrflock.rs      # /bin/xattrflock: xattrs y flock
-    ├── mknod.rs           # /bin/mknod: mknod/mknodat, FIFO y regulares
-    ├── sandbox.rs         # /bin/sandbox: namespaces, seccomp, file caps, AF_UNIX y tmpfs
-    ├── drm.rs             # /bin/drm: DRM VERSION/dumb/mmap/flip
-    ├── input.rs           # /bin/input: evdev virtio-input/xHCI
-    ├── compositor.rs      # /bin/compositor: escena kernel-gfx + dumb/ADDFB2
-    ├── ext4rw.rs          # /bin/ext4rw: ext4 read-write acotado
-    ├── net.rs             # /bin/net: UDP ping/pong contra QEMU user-mode
-    ├── tcp.rs             # /bin/tcp: TCP cliente ping/pong contra QEMU user-mode
-    ├── tcp-server.rs      # /bin/tcp-server: TCP servidor pasivo
-    ├── job.rs             # /bin/job: SIGSTOP/SIGCONT/WUNTRACED/WCONTINUED
-    ├── pty.rs             # /bin/pty: PTY maestro/esclavo y bash -i
-    ├── ptyjob.rs          # /bin/ptyjob: job control de bash -i sobre PTY
-    ├── pthread.c          # /usr/bin/pthread: pthreads glibc (C, dinámico)
-    ├── xpm-local.sh       # F3.4: config e instalación local del .xp con xpm
-    ├── xpm-net.sh         # F3.2-a/b: script guest de sync/search/install HTTP de xpm
-    ├── xpm-aur.sh         # Tier 0: --version/--help de xpm-aur
-    ├── gpg-smoke.sh       # Firma GPG buena y manipulada
-    ├── tls-smoke.sh       # TLS verificado con CA buena y mala
+    ├── gpg-smoke.sh -> linux/gpg-smoke.sh
+    ├── tls-smoke.sh -> linux/tls-smoke.sh
+    ├── xpm-local.sh -> linux/xpm-local.sh
+    ├── xpm-net.sh -> linux/xpm-net.sh
+    ├── xpm-aur.sh -> linux/xpm-aur.sh
+    ├── linux/             # Fuentes Linux x86_64 de fixtures y scripts guest
+    │   ├── hello.rs       # Fixture de compatibilidad con int 0x80
+    │   ├── shell.rs       # init interactivo; builtins (incl. mount/umount/sync/write) y lanzadores
+    │   ├── echo.rs        # /bin/echo con argc/argv en el stack inicial
+    │   ├── spin.rs        # /bin/spin: bucle sin syscalls para preempción
+    │   ├── fpu.rs         # /bin/fpu: XMM0..XMM7 a través de syscalls y spin
+    │   ├── sig.rs         # /bin/sig: rt_sigaction, rt_sigreturn y SIG_IGN
+    │   ├── polltest.rs    # /bin/polltest: poll y epoll_wait bloqueantes
+    │   ├── highmem.rs     # /bin/highmem: región alta, mmap y SIGSEGV
+    │   ├── filemap.rs     # /bin/filemap: mmap file-backed, MAP_SHARED/msync/mprotect y pins compartidos
+    │   ├── fsat.rs        # /bin/fsat: *at con dirfd real
+    │   ├── xattrflock.rs  # /bin/xattrflock: xattrs y flock
+    │   ├── mknod.rs       # /bin/mknod: mknod/mknodat, FIFO y regulares
+    │   ├── sandbox.rs     # /bin/sandbox: namespaces, seccomp, file caps, AF_UNIX y tmpfs
+    │   ├── drm.rs         # /bin/drm: DRM VERSION/dumb/mmap/flip
+    │   ├── input.rs       # /bin/input: evdev virtio-input/xHCI
+    │   ├── compositor.rs  # /bin/compositor: escena kernel-gfx, uAPI DRM Linux local + dumb/ADDFB2
+    │   ├── ext4rw.rs      # /bin/ext4rw: ext4 read-write acotado
+    │   ├── net.rs         # /bin/net: UDP ping/pong contra QEMU user-mode
+    │   ├── tcp.rs         # /bin/tcp: TCP cliente ping/pong contra QEMU user-mode
+    │   ├── tcp-server.rs  # /bin/tcp-server: TCP servidor pasivo
+    │   ├── job.rs         # /bin/job: SIGSTOP/SIGCONT/WUNTRACED/WCONTINUED
+    │   ├── pty.rs         # /bin/pty: PTY maestro/esclavo y bash -i
+    │   ├── ptyjob.rs      # /bin/ptyjob: job control de bash -i sobre PTY
+    │   ├── pthread.c      # /usr/bin/pthread: pthreads glibc (C, dinámico)
+    │   ├── xpm-local.sh   # F3.4: config e instalación local del .xp con xpm
+    │   ├── xpm-net.sh     # F3.2-a/b: script guest de sync/search/install HTTP de xpm
+    │   ├── xpm-aur.sh     # Tier 0: --version/--help de xpm-aur
+    │   ├── gpg-smoke.sh   # Firma GPG buena y manipulada
+    │   └── tls-smoke.sh   # TLS verificado con CA buena y mala
     └── build/             # Generado e ignorado (elf, cpio, staging, busybox,
                            #   closure dinámica de cache/rootfs, pthread.elf);
                            #   incluye mknod.elf, net.elf, tcp.elf, tcp-server.elf,
@@ -253,8 +259,8 @@ kernel-tests/
 | `9p-smoke.py` | Ejecuta el share 9p read-write: arranca QEMU/OVMF con `virtio-9p-pci` legacy (`mount_tag=host0`, `security_model=none`), exige la fase de lectura (`ls /host`, `cat /host/hello.txt`, `bb stat -c %F`, `cat /host/subdir/nested.txt`, `9p-ok`) y la fase RW en ash (create/mkdir/symlink/hard link/FIFO/rename/chmod/truncate), y verifica el share en el host al cerrar QEMU (contenido, modo, mtime, `nlink`, ausencia de nombres viejos) (F3.3-c). No necesita fixture propio, pero exige busybox (`bb` y `bb sh`); sin él falla. |
 | `persist-smoke.py` | Arranca dos veces la ESP contra el mismo directorio temporal exportado por virtio-9p legacy (`mount_tag=host0`); el kernel monta `/host` y apila `/persist` sobre `/host/root/{lower,upper,work}`. El primer arranque escribe `/persist/file.txt` con `bb sh`; el host exige `root/upper/file.txt` y que `root/lower` no cambie; el segundo arranque lee el archivo. Exige `kernel: persist overlay ok` en ambos arranques (F3.4). Requiere busybox; la matriz lo omite si falta el fixture o `python3`. |
 | `xpm-smoke.py` | Arranca la ESP y ejecuta `bb sh /usr/opt/xpm/xpm-local.sh`; exige `xpm 0.1.1`, `XPM-VERSION=0`, `XPM-INSTALL=0`, el symlink `xaudit-link -> xaudit-hello`, el payload `payload` y `XPM-SMOKE-DONE`. El bundle externo `cache/xpm/xpm-local` (`bin/xpm`, `lib/`, `share/*.xp`) lo copia `build.sh` a `/usr/opt/xpm` (F3.4). Necesita busybox (`bb sh`); la matriz omite el paso si falta el fixture y el smoke individual falla si la imagen no lleva el bundle. |
-| `xpm-net-smoke.py` | Genera un repositorio `xaudit` desde `cache/xpm/xpm-local/share/xaudit-hello-1.0.0-1-x86_64.xp`, lo sirve en `0.0.0.0:45680` y arranca QEMU con red user-mode y virtio-net legacy. Inyecta `userland/xpm-net.sh` en una copia temporal del initramfs, ejecuta `bb sh` y exige `xpm -Sy`, `-Ss xaudit-hello` e instalación de `xaudit-hello` con `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`, `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, la entrada `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE` (F3.2-a/b); valida binario, symlink, payload y base de datos local. Usa HTTP plano con `sig_level`/`database_sig_level="never"`; no modifica la ESP. Requiere la cache, busybox y el puerto 45680; se omite si faltan la cache o el fixture busybox. |
-| `xpm-aur-smoke.py` | Inyecta `cache/xpm/xpm-aur/bin/xpm-aur`, sus bibliotecas y `userland/xpm-aur.sh` en una ESP temporal; exige `xpm-aur 0.1.4`, `--help` con 0 y `XPM-AUR-VERSION=0`/`XPM-AUR-HELP=0`/`XPM-AUR-SMOKE-DONE`. Tier 0 hermético de carga PIE/ABI; el flujo AUR real se validó en el E2E del instalador online y la integración del helper se prueba en `xpm-aur`. |
+| `xpm-net-smoke.py` | Genera un repositorio `xaudit` desde `cache/xpm/xpm-local/share/xaudit-hello-1.0.0-1-x86_64.xp`, lo sirve en `0.0.0.0:45680` y arranca QEMU con red user-mode y virtio-net legacy. Inyecta `userland/linux/xpm-net.sh` en una copia temporal del initramfs, ejecuta `bb sh` y exige `xpm -Sy`, `-Ss xaudit-hello` e instalación de `xaudit-hello` con `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`, `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, la entrada `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE` (F3.2-a/b); valida binario, symlink, payload y base de datos local. Usa HTTP plano con `sig_level`/`database_sig_level="never"`; no modifica la ESP. Requiere la cache, busybox y el puerto 45680; se omite si faltan la cache o el fixture busybox. |
+| `xpm-aur-smoke.py` | Inyecta `cache/xpm/xpm-aur/bin/xpm-aur`, sus bibliotecas y `userland/linux/xpm-aur.sh` en una ESP temporal; exige `xpm-aur 0.1.4`, `--help` con 0 y `XPM-AUR-VERSION=0`/`XPM-AUR-HELP=0`/`XPM-AUR-SMOKE-DONE`. Tier 0 hermético de carga PIE/ABI; el flujo AUR real se validó en el E2E del instalador online y la integración del helper se prueba en `xpm-aur`. |
 | `gpg-smoke.py` | Genera clave RSA desechable, anillo `pubring.gpg` legacy, payload firmado y copia manipulada; inyecta `gpg` y su closure de `cache/rootfs` en una ESP temporal y exige `Good signature`, `GPG-GOOD=0`, `GPG-BAD=0` y `GPG-SMOKE-DONE`. |
 | `tls-smoke.py` | Genera CA buena/mala y certificado para `10.0.2.2`, sirve HTTPS en `0.0.0.0:45681` con preflight en `127.0.0.1` e inyecta cliente hermético, CA y script en una ESP temporal; exige `TLS-SMOKE=OK`, `TLS-SMOKE-GOOD=0`, `TLS-SMOKE-BAD-CA=0` y `TLS-SMOKE-DONE`. |
 | `job-smoke.py` | Ejecuta `job` y exige `job: ok`/`job: status=0`; valida `SIGSTOP` con `WUNTRACED`, `SIGCONT` con `WCONTINUED`, segundo stop y `SIGKILL` por grupo; no necesita busybox. |
@@ -281,9 +287,14 @@ Los smokes de consola comparten el driver de `interactive-smoke.py` mediante
 
 ### `userland/`
 
+Los fuentes de fixtures y scripts guest viven en `userland/linux/`; `user.ld`,
+`user-compositor.ld`, `build.sh` y la documentación están en la raíz de
+`userland/`. Los scripts de la raíz (`gpg-smoke.sh`, `tls-smoke.sh`,
+`xpm-local.sh`, `xpm-net.sh`, `xpm-aur.sh`) son enlaces simbólicos a `linux/`.
+
 | Archivo | Responsabilidad |
 |---|---|
-| `hello.rs` | Fixture mínimo con `int 0x80` (ABI i386): valida carga de `.data`/`.bss` y la gate de compatibilidad. |
+| `linux/hello.rs` | Fixture mínimo con `int 0x80` (ABI i386): valida carga de `.data`/`.bss` y la gate de compatibilidad. |
 | `shell.rs` | `init` interactivo con ABI `syscall` x86_64. Implementa builtins de consola, archivos, procesos (`fork`, `run`, `spin`, `fpu`, `sig`, `poll`, `highmem`, `filemap`, `fsat`, `xattrflock`, `mknod`, `net`, `tcp`, `drm`, `compositor`, `input`, `job`, `dyn`, `bash`, `pty`, `ptyjob`, `pthread`) y busybox (`bb`, `bsh`). Los builtins `fsat`, `xattrflock`, `mknod`, `net`, `tcp`, `drm`, `compositor` e `input` usan el helper `run_fixture_builtin`. |
 | `echo.rs` | `/bin/echo`: `_start` naked, lee `argc`/`argv` del stack inicial SysV y usa `write`/`exit`. |
 | `spin.rs` | `/bin/spin`: bucle de usuario de 300M iteraciones sin syscalls; al terminar escribe `spin done`. |
@@ -298,7 +309,7 @@ Los smokes de consola comparten el driver de `interactive-smoke.py` mediante
 | `sandbox.rs` | `/bin/sandbox`: namespace de montaje (`unshare`, tmpfs, `open_tree`/`move_mount`/`mount_setattr`), DAC/sticky/`CAP_SYS_ADMIN`, seccomp BPF, file caps/`no_new_privs`, nodo `S_IFSOCK` de AF_UNIX, opciones tmpfs y futex con timeout; imprime `sandbox: <check> ok`, `sandbox: ok` o `sandbox: fail`. |
 | `drm.rs` | `/bin/drm` (F4.1): VERSION/GET_CAP/GETRESOURCES/GETCONNECTOR, dumb 256x128, `mmap` compartido, `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y teardown; marcadores `drm: version ok`/`dumb ok`/`map ok`/`flip ok`/`ok`. |
 | `input.rs` | `/bin/input` (F4.2b): evdev `EVIOCGVERSION`/`EVIOCGID`/`EVIOCGNAME`/`EVIOCGBIT`, `poll(POLLIN)` y espera de `KEY_A`; marcadores `input: name=`/`bits ok`/`key ok`/`ok`. |
-| `compositor.rs` | `/bin/compositor` (F4.3): bump allocator `no_std` de 16 MiB, `Compositor` de `kernel-gfx`, escena terminal/editor/monitor 640x400, copia al dumb buffer con `pitch / 4`, `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y verificación de bordes/títulos/texto desde el mapping; imprime `compositor: drm ok`/`render ok`/`flip ok`/`ok` o `fail step=<n>`. **Pendiente (2026-12-29):** aún usa constantes DRM antiguas del fixture, fuera de los tests del workspace; hay que actualizarlo al modelo neutral de `kernel-gfx` y a la uAPI de `abi-linux`. |
+| `linux/compositor.rs` | `/bin/compositor` (F4.3): bump allocator `no_std` de 16 MiB, `Compositor` de `kernel-gfx`, escena terminal/editor/monitor 640x400, uAPI DRM Linux local (constantes y structs `DRM_IOCTL_*`/`drm_*`, sin importar el antiguo `kernel_gfx::drm::*`), copia al dumb buffer con `pitch / 4`, `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y verificación de bordes/títulos/texto desde el mapping; imprime `compositor: drm ok`/`render ok`/`flip ok`/`ok` o `fail step=<n>`. Compila en el build Linux explícito (`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`). |
 | `ext4rw.rs` | `/bin/ext4rw`: fixture de ext4 RW acotado (remonta RW, crea/escribe, mkdir, rename, append, `O_TRUNC`, hard link, symlink, unlink y rmdir). |
 | `user-compositor.ld` | Linker script del compositor: layout de `user.ld` más `.arena` NOBITS de 16 MiB en `0x0000001006000000`, asignada a `PT_NULL` para que el cargador no la mapee; el fixture la materializa con `mmap(MAP_FIXED)`. |
 | `net.rs` | `/bin/net`: UDP sobre `10.0.2.2:45678` (QEMU user-mode): `socket(AF_INET, SOCK_DGRAM)`, `bind(0.0.0.0:0)`, `getsockname`, `sendto` de `ping` y `recvfrom` bloqueante de `pong`; imprime `net: ok` o `net: fail`. |
@@ -314,7 +325,7 @@ Los smokes de consola comparten el driver de `interactive-smoke.py` mediante
 | `gpg-smoke.sh` | Script guest de firmas GPG: verifica el payload bueno y la copia manipulada con el anillo legacy e imprime `GPG-GOOD=0`, `GPG-BAD=0` y `GPG-SMOKE-DONE`. Lo inyecta `gpg-smoke.py`; `build.sh` no lo empaqueta. |
 | `tls-smoke.sh` | Script guest de TLS verificado: obtiene el payload con la CA buena y rechaza la CA incorrecta; imprime `TLS-SMOKE-GOOD=0`, `TLS-SMOKE-BAD-CA=0` y `TLS-SMOKE-DONE`. Lo inyecta `tls-smoke.py`; `build.sh` no lo empaqueta. |
 | `user.ld` | Script de enlace: base `0x400000`, `ENTRY(_start)`, `PT_LOAD` R-X y RW, `.bss` al final del segmento RW. |
-| `build.sh` | Compila `kernel-gfx` como rlib no_std y los fixtures `hello`, `shell`, `echo`, `spin`, `fpu`, `sig`, `polltest`, `highmem`, `filemap`, `fsat`, `xattrflock`, `mknod`, `sandbox`, `ext4rw`, `net`, `tcp`, `tcp-server`, `drm`, `input`, `job`, `pty`, `ptyjob` y `compositor` (este último si hay rlib); si hay `gcc`/`cc` y `cache/rootfs`, compila `pthread.c -O2 -pthread`, lo empaqueta como `usr/bin/pthread` y valida su intérprete/`NEEDED`; copia la closure dinámica mínima de `cache/rootfs` (hello-dyn y bash/coreutils) si existe; si existe `cache/xpm/xpm-local`, copia el binario, las bibliotecas, el `.xp` y `xpm-local.sh` a `/usr/opt/xpm` (no copia `xpm-net.sh` ni `xpm-aur.sh`/`gpg-smoke.sh`/`tls-smoke.sh`, que inyectan sus smokes); crea el staging, copia `bin/ext4rw` y empaqueta `newc` con `bsdcpio`/`cpio`, verificando entry, segmentos y contenido (la lista comprobada incluye `bin/fsat`, `bin/xattrflock`, `bin/mknod`, `bin/sandbox`, `usr/bin/sandbox`, `bin/net`, `bin/tcp`, `bin/tcp-server`, `bin/drm`, `bin/input`, `bin/job`, `bin/pty`, `bin/ptyjob` y `bin/compositor` cuando hay rlib; `bin/ext4rw` se copia aunque no figure en la lista de comprobación del cpio). |
+| `build.sh` | Gateado al ABI Linux: sin `KAVRION_ABI=linux` ni `KAVRION_BUILD_LINUX_FIXTURES=1` sale con rc=2 y muestra las instrucciones, sin compilar ni empaquetar. Con el gate activo compila `kernel-gfx` como rlib no_std y los fixtures de `linux/` (`hello`, `shell`, `echo`, `spin`, `fpu`, `sig`, `polltest`, `highmem`, `filemap`, `fsat`, `xattrflock`, `mknod`, `sandbox`, `ext4rw`, `net`, `tcp`, `tcp-server`, `drm`, `input`, `job`, `pty`, `ptyjob` y `compositor`, este último si hay rlib); si hay `gcc`/`cc` y `cache/rootfs`, compila `linux/pthread.c -O2 -pthread`, lo empaqueta como `usr/bin/pthread` y valida su intérprete/`NEEDED`; copia la closure dinámica mínima de `cache/rootfs` (hello-dyn y bash/coreutils) si existe; si existe `cache/xpm/xpm-local`, copia el binario, las bibliotecas, el `.xp` y `linux/xpm-local.sh` a `/usr/opt/xpm` (no copia `xpm-net.sh` ni `xpm-aur.sh`/`gpg-smoke.sh`/`tls-smoke.sh`, que inyectan sus smokes); crea el staging, copia `bin/ext4rw` y empaqueta `newc` con `bsdcpio`/`cpio`, verificando entry, segmentos y contenido (la lista comprobada incluye `bin/fsat`, `bin/xattrflock`, `bin/mknod`, `bin/sandbox`, `usr/bin/sandbox`, `bin/net`, `bin/tcp`, `bin/tcp-server`, `bin/drm`, `bin/input`, `bin/job`, `bin/pty`, `bin/ptyjob` y `bin/compositor` cuando hay rlib; `bin/ext4rw` se copia aunque no figure en la lista de comprobación del cpio). |
 | `build/` | Salida generada: `.elf` (incluidos `fsat.elf`, `xattrflock.elf`, `mknod.elf`, `sandbox.elf`, `ext4rw.elf`, `net.elf`, `tcp.elf`, `tcp-server.elf`, `drm.elf`, `input.elf`, `compositor.elf`, `job.elf`, `pty.elf` y `ptyjob.elf`), `initramfs.cpio`, `initramfs-root/`, la closure de `cache/rootfs` (hello-dyn y bash/coreutils), el bundle `cache/xpm/xpm-local` en `usr/opt/xpm` y, si existe, `busybox`. Ignorado por git. |
 | `README.md` | Índice del contrato de los fixtures; el detalle está en `userland/docs/`. |
 | `docs/` | Subpáginas: `01-contenido-y-build.md` (contenido, requisitos, build, compositor y ELF), `02-abi-syscalls.md` (ABI y `int 0x80`), `03-shell-y-fixtures.md` (builtins y fixtures de ejecución), `04-red-pty-pthread-busybox.md` (red, PTY, pthread, busybox y filesystem) y `05-stack-kernel-verificacion.md` (stack, kernel, verificación, limpieza y aviso). |
@@ -354,19 +365,19 @@ existe y lo exige `pthread-smoke.py` junto con libc y `ld.so`.
 `cache/xpm/xpm-local` (también fuera del repo) es el fixture externo de los
 smokes `xpm` y `xpm-net`: aporta el binario `bin/xpm`, las bibliotecas de `lib/`
 y el paquete `share/*.xp`. `build.sh` los copia a `usr/opt/xpm` junto con el
-script versionado `userland/xpm-local.sh` y exige esas entradas en el cpio. Si
+script versionado `userland/linux/xpm-local.sh` y exige esas entradas en el cpio. Si
 la cache no existe, el cpio sigue siendo válido, `build.sh` avisa y la matriz
 omite los pasos `xpm` y `xpm-net`; el smoke individual de `xpm` no hace
 preflight y falla si la imagen no lleva el bundle, y el de `xpm-net` se omite
-si falta la cache o el fixture busybox. `userland/xpm-net.sh` se versiona pero
+si falta la cache o el fixture busybox. `userland/linux/xpm-net.sh` se versiona pero
 no se empaqueta: `xpm-net-smoke.py` lo inyecta en una copia temporal del
 initramfs para no alterar la ESP. `cache/xpm/xpm-aur/bin/xpm-aur` (con sus
 bibliotecas en `cache/xpm/xpm-local/lib` o `cache/xpm/bundle/lib`) es el
 fixture externo de `xpm-aur-smoke.py`, que inyecta también
-`userland/xpm-aur.sh`; `xpm-aur` tier 0 no ejecuta RPC AUR ni builds (el flujo
+`userland/linux/xpm-aur.sh`; `xpm-aur` tier 0 no ejecuta RPC AUR ni builds (el flujo
 AUR real se validó en el E2E del instalador online y la integración del helper
 se prueba en el repo externo `xpm-aur`). `gpg`/`tls` usan fixtures locales y
-`userland/gpg-smoke.sh`/`userland/tls-smoke.sh`, inyectados en una ESP
+`userland/linux/gpg-smoke.sh`/`userland/linux/tls-smoke.sh`, inyectados en una ESP
 temporal.
 
 ## 3. Dónde añadir código nuevo
@@ -382,7 +393,7 @@ temporal.
    `[ESP_DIR]` (por defecto `esp/` del workspace), `OVMF_CODE`, `OVMF_VARS`,
    `QEMU`, `TIMEOUT`, `ACCEL` y `SERIAL_LOG` opcional.
 3. Si necesita un binario o comportamiento nuevo, añade el fixture en
-   `userland/` (ver abajo) y actualiza su README.
+   `userland/linux/` (ver abajo) y actualiza su README.
 4. Regístralo en `qemu/matrix-smoke.sh` con una variable de omisión
    (`<NOMBRE>=1` por defecto, `0` lo omite), el mismo `TIMEOUT` y `ACCEL=tcg`;
    actualiza `qemu/README.md` y su subpágina en `qemu/docs/`, el índice
@@ -424,10 +435,10 @@ temporal.
 
 ### Un fixture de userland nuevo
 
-1. Crea `userland/<nombre>.rs` con `#![no_std]`, `#![no_main]`, `_start` y
+1. Crea `userland/linux/<nombre>.rs` con `#![no_std]`, `#![no_main]`, `_start` y
    panic handler; usa `user.ld` y el ABI `syscall` (o `int 0x80` solo si el
    fixture prueba esa entrada). La excepción es un fixture C con libc como
-   `pthread.c`: se declara la dependencia de `gcc`/`cc`, se compila aparte y se
+   `linux/pthread.c`: se declara la dependencia de `gcc`/`cc`, se compila aparte y se
    omite con aviso si falta el compilador o la cache. `job.rs` y `ptyjob.rs` son
    los ejemplos de F2.1: estáticos, sin busybox y con marcadores `job:`/
    `ptyjob:`. `fsat.rs`, `xattrflock.rs` y `mknod.rs` son los ejemplos de
@@ -439,7 +450,7 @@ temporal.
    a la copia del staging (`init` o `bin/<nombre>`) y a la verificación del
    cpio.
 3. Si el fixture debe ejecutarse desde la shell, añade el builtin o el argv
-   correspondiente en `shell.rs` y actualiza `userland/README.md` y su
+   correspondiente en `linux/shell.rs` y actualiza `userland/README.md` y su
    subpágina en `userland/docs/`.
 4. Añade o amplía el smoke de `qemu/` que lo ejercita; no lo pruebes solo con
    inspección manual.
@@ -479,7 +490,9 @@ y puertos del host (sin Internet ni DNS externo).
 - **Tests de host**: en cada crate del workspace (`kernel-*`), no aquí.
 - **Self-tests de guest**: en el kernel, no aquí.
 - **Tests e2e**: en `qemu/`; son la razón de ser de este repo.
-- **Fixtures**: en `userland/`; se compilan y empaquetan con `build.sh`.
+- **Fixtures**: fuentes Linux en `userland/linux/`; se compilan y empaquetan
+  con `build.sh` solo con el gate Linux explícito (`KAVRION_ABI=linux` o
+  `KAVRION_BUILD_LINUX_FIXTURES=1`; por defecto sale rc=2).
 - No hay `Cargo.toml` ni tests de `cargo` en `kernel-tests`. No añadas un crate
   solo para probar scripts: usa los smokes y `ci/`.
 
@@ -492,8 +505,8 @@ y puertos del host (sin Internet ni DNS externo).
 - `busybox` versionado, binarios descargados, initramfs generados o `.elf`.
 - El bundle `cache/xpm/xpm-local`, el binario `xpm`, `cache/xpm/xpm-aur` y los
   binarios/closure de `gpg`/TLS; solo se versionan los scripts
-  `userland/xpm-local.sh`, `userland/xpm-net.sh`, `userland/xpm-aur.sh`,
-  `userland/gpg-smoke.sh` y `userland/tls-smoke.sh`.
+  `userland/linux/xpm-local.sh`, `userland/linux/xpm-net.sh`, `userland/linux/xpm-aur.sh`,
+  `userland/linux/gpg-smoke.sh` y `userland/linux/tls-smoke.sh`.
 - Logs, screenshots, `target/`, `__pycache__/` o `userland/build/`.
 - Rutas locales absolutas en scripts o documentación (usa rutas relativas al
   workspace o variables de entorno).
@@ -505,7 +518,7 @@ y puertos del host (sin Internet ni DNS externo).
 
 | Ruta | Origen | Estado |
 |---|---|---|
-| `userland/build/` | `userland/build.sh` | Ignorado por `.gitignore`; incluye `.elf` (también `fsat.elf`, `xattrflock.elf`, `mknod.elf`, `sandbox.elf`, `ext4rw.elf`, `net.elf`, `tcp.elf`, `tcp-server.elf`, `drm.elf`, `input.elf`, `compositor.elf`, `job.elf`, `pty.elf`, `ptyjob.elf`), `initramfs.cpio`, `initramfs-root/` (con `usr/opt/xpm` si existe el bundle), `busybox` opcional y el bundle xpm copiado. |
+| `userland/build/` | `userland/build.sh` (con gate Linux explícito) | Ignorado por `.gitignore`; incluye `.elf` (también `fsat.elf`, `xattrflock.elf`, `mknod.elf`, `sandbox.elf`, `ext4rw.elf`, `net.elf`, `tcp.elf`, `tcp-server.elf`, `drm.elf`, `input.elf`, `compositor.elf`, `job.elf`, `pty.elf`, `ptyjob.elf`), `initramfs.cpio`, `initramfs-root/` (con `usr/opt/xpm` si existe el bundle), `busybox` opcional y el bundle xpm copiado. |
 | `qemu/__pycache__/` | Python al importar los smokes | Ignorado. |
 | `target/` | Cargo/xtask | Ignorado. |
 | `target/kernel-tests/*.log` | `matrix-smoke.sh` | Logs de boot TCG/KVM y variables OVMF temporales. |

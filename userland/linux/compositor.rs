@@ -14,13 +14,6 @@ use core::ptr;
 use core::sync::atomic::{AtomicUsize, Ordering};
 
 use kernel_gfx::compositor::{Compositor, Editor, Monitor, Terminal, Window};
-use kernel_gfx::drm::{
-    DRM_CAP_DUMB_BUFFER, DRM_FORMAT_XRGB8888, DRM_IOCTL_GET_CAP, DRM_IOCTL_MODE_ADDFB2,
-    DRM_IOCTL_MODE_CREATE_DUMB, DRM_IOCTL_MODE_DESTROY_DUMB, DRM_IOCTL_MODE_GETRESOURCES,
-    DRM_IOCTL_MODE_MAP_DUMB, DRM_IOCTL_MODE_PAGE_FLIP, DRM_IOCTL_MODE_RMFB, DRM_IOCTL_MODE_SETCRTC,
-    DrmGetCap, DrmModeCardRes, DrmModeCrtc, DrmModeCrtcPageFlip, DrmModeDestroyDumb, DrmModeFbCmd2,
-    DrmModeMapDumb, DrmModeModeInfo, DumbBuffer,
-};
 use kernel_gfx::{GLYPH_HEIGHT, GLYPH_WIDTH, Rect};
 
 const SYS_WRITE: u64 = 1;
@@ -40,6 +33,235 @@ const MAP_SHARED: u64 = 0x01;
 const MAP_PRIVATE: u64 = 0x02;
 const MAP_FIXED: u64 = 0x10;
 const MAP_ANONYMOUS: u64 = 0x20;
+
+const DRM_IOCTL_GET_CAP: u32 = 0xc010_640c;
+const DRM_IOCTL_MODE_GETRESOURCES: u32 = 0xc040_64a0;
+const DRM_IOCTL_MODE_SETCRTC: u32 = 0xc068_64a2;
+const DRM_IOCTL_MODE_RMFB: u32 = 0xc004_64af;
+const DRM_IOCTL_MODE_PAGE_FLIP: u32 = 0xc018_64b0;
+const DRM_IOCTL_MODE_CREATE_DUMB: u32 = 0xc020_64b2;
+const DRM_IOCTL_MODE_MAP_DUMB: u32 = 0xc010_64b3;
+const DRM_IOCTL_MODE_DESTROY_DUMB: u32 = 0xc004_64b4;
+const DRM_IOCTL_MODE_ADDFB2: u32 = 0xc068_64b8;
+
+const DRM_CAP_DUMB_BUFFER: u64 = 0x1;
+const DRM_FORMAT_XRGB8888: u32 = 0x3432_5258;
+const DRM_DISPLAY_MODE_LEN: usize = 32;
+const DRM_MODE_TYPE_PREFERRED: u32 = 1 << 3;
+const DRM_MODE_TYPE_DRIVER: u32 = 1 << 6;
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmGetCap {
+    capability: u64,
+    value: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmModeCardRes {
+    fb_id_ptr: u64,
+    crtc_id_ptr: u64,
+    connector_id_ptr: u64,
+    encoder_id_ptr: u64,
+    count_fbs: u32,
+    count_crtcs: u32,
+    count_connectors: u32,
+    count_encoders: u32,
+    min_width: u32,
+    max_width: u32,
+    min_height: u32,
+    max_height: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct DrmModeModeInfo {
+    clock: u32,
+    hdisplay: u16,
+    hsync_start: u16,
+    hsync_end: u16,
+    htotal: u16,
+    hskew: u16,
+    vdisplay: u16,
+    vsync_start: u16,
+    vsync_end: u16,
+    vtotal: u16,
+    vscan: u16,
+    vrefresh: u32,
+    flags: u32,
+    type_: u32,
+    name: [u8; DRM_DISPLAY_MODE_LEN],
+}
+
+impl Default for DrmModeModeInfo {
+    fn default() -> Self {
+        Self {
+            clock: 0,
+            hdisplay: 0,
+            hsync_start: 0,
+            hsync_end: 0,
+            htotal: 0,
+            hskew: 0,
+            vdisplay: 0,
+            vsync_start: 0,
+            vsync_end: 0,
+            vtotal: 0,
+            vscan: 0,
+            vrefresh: 0,
+            flags: 0,
+            type_: 0,
+            name: [0u8; DRM_DISPLAY_MODE_LEN],
+        }
+    }
+}
+
+impl DrmModeModeInfo {
+    const fn new(width: u32, height: u32, refresh_hz: u32) -> Self {
+        let htotal = width + 160;
+        let hsync_start = width + 24;
+        let hsync_end = width + 136;
+        let vtotal = height + 30;
+        let vsync_start = height + 3;
+        let vsync_end = height + 6;
+        Self {
+            clock: htotal * vtotal * refresh_hz / 1000,
+            hdisplay: width as u16,
+            hsync_start: hsync_start as u16,
+            hsync_end: hsync_end as u16,
+            htotal: htotal as u16,
+            hskew: 0,
+            vdisplay: height as u16,
+            vsync_start: vsync_start as u16,
+            vsync_end: vsync_end as u16,
+            vtotal: vtotal as u16,
+            vscan: 0,
+            vrefresh: refresh_hz,
+            flags: 0,
+            type_: DRM_MODE_TYPE_PREFERRED | DRM_MODE_TYPE_DRIVER,
+            name: mode_name(width, height),
+        }
+    }
+}
+
+const fn write_decimal(
+    mut buf: [u8; DRM_DISPLAY_MODE_LEN],
+    mut pos: usize,
+    mut value: u32,
+) -> ([u8; DRM_DISPLAY_MODE_LEN], usize) {
+    if value == 0 {
+        buf[pos] = b'0';
+        return (buf, pos + 1);
+    }
+    let mut digits = [0u8; 10];
+    let mut len = 0;
+    while value > 0 {
+        digits[len] = b'0' + (value % 10) as u8;
+        value /= 10;
+        len += 1;
+    }
+    while len > 0 {
+        len -= 1;
+        buf[pos] = digits[len];
+        pos += 1;
+    }
+    (buf, pos)
+}
+
+const fn mode_name(width: u32, height: u32) -> [u8; DRM_DISPLAY_MODE_LEN] {
+    let (mut buf, pos) = write_decimal([0u8; DRM_DISPLAY_MODE_LEN], 0, width);
+    buf[pos] = b'x';
+    let (buf, _) = write_decimal(buf, pos + 1, height);
+    buf
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DumbBuffer {
+    height: u32,
+    width: u32,
+    bpp: u32,
+    flags: u32,
+    handle: u32,
+    pitch: u32,
+    size: u64,
+}
+
+impl DumbBuffer {
+    const fn new(width: u32, height: u32, bpp: u32) -> Self {
+        Self {
+            height,
+            width,
+            bpp,
+            flags: 0,
+            handle: 0,
+            pitch: 0,
+            size: 0,
+        }
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmModeMapDumb {
+    handle: u32,
+    pad: u32,
+    offset: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmModeDestroyDumb {
+    handle: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmModeFbCmd2 {
+    fb_id: u32,
+    width: u32,
+    height: u32,
+    pixel_format: u32,
+    flags: u32,
+    handles: [u32; 4],
+    pitches: [u32; 4],
+    offsets: [u32; 4],
+    modifier: [u64; 4],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmModeCrtc {
+    set_connectors_ptr: u64,
+    count_connectors: u32,
+    crtc_id: u32,
+    fb_id: u32,
+    x: u32,
+    y: u32,
+    gamma_size: u32,
+    mode_valid: u32,
+    mode: DrmModeModeInfo,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct DrmModeCrtcPageFlip {
+    crtc_id: u32,
+    fb_id: u32,
+    flags: u32,
+    reserved: u32,
+    user_data: u64,
+}
+
+const _: () = assert!(core::mem::size_of::<DrmGetCap>() == 16);
+const _: () = assert!(core::mem::size_of::<DrmModeCardRes>() == 64);
+const _: () = assert!(core::mem::size_of::<DrmModeModeInfo>() == 68);
+const _: () = assert!(core::mem::size_of::<DumbBuffer>() == 32);
+const _: () = assert!(core::mem::size_of::<DrmModeMapDumb>() == 16);
+const _: () = assert!(core::mem::size_of::<DrmModeDestroyDumb>() == 4);
+const _: () = assert!(core::mem::size_of::<DrmModeFbCmd2>() == 104);
+const _: () = assert!(core::mem::size_of::<DrmModeCrtc>() == 104);
+const _: () = assert!(core::mem::size_of::<DrmModeCrtcPageFlip>() == 24);
 
 const WIDTH: u32 = 640;
 const HEIGHT: u32 = 400;

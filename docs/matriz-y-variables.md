@@ -7,6 +7,12 @@ matriz F0/L0 ejecutable, en [`../ci/README.md`](../ci/README.md).
 
 ## Orden de `matrix-smoke.sh`
 
+Antes de ejecutar los smokes que usan fixtures Linux hay que generarlos con
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh`); los
+fuentes viven en `userland/linux/`, los scripts de la raíz de `userland/` son
+enlaces simbólicos a `linux/`, y `userland/build.sh` sin el gate sale con rc=2.
+
 `qemu/matrix-smoke.sh` ejecuta el smoke con TCG y, si existe y es accesible
 `/dev/kvm`, también con KVM; después corre el smoke de fbcon (`FBCON=0` lo
 omite; también se omite si falta `python3` o si la entrada no es una ESP),
@@ -268,7 +274,8 @@ ni firmas GPG (tienen smokes propios).
 `xpm-aur-smoke.py` acepta las comunes más `SERIAL_LOG` (opcional), usa 240 s
 por defecto, necesita `cache/xpm/xpm-aur/bin/xpm-aur`, las bibliotecas de
 `cache/xpm/xpm-local/lib` o `cache/xpm/bundle/lib` y busybox (`bb sh`), e
-inyecta el PIE, sus bibliotecas y `userland/xpm-aur.sh` en una ESP temporal;
+inyecta el PIE, sus bibliotecas y `userland/linux/xpm-aur.sh` (enlace simbólico
+en `userland/xpm-aur.sh`) en una ESP temporal;
 exige `xpm-aur 0.1.4`, `--help` con 0 y los marcadores `XPM-AUR-*`. Es tier 0
 hermético (sin RPC AUR); la integración del helper se prueba en el repo externo
 `xpm-aur` y el flujo AUR real se validó en el E2E del instalador online.

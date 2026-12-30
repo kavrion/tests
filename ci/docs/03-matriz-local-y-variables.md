@@ -5,6 +5,11 @@
 ## 4. Matriz local
 
 ```bash
+# Fixtures Linux: fuentes en repos/tests/userland/linux/; build.sh sin gate
+# sale rc=2, así que el build explícito es obligatorio antes de los smokes.
+KAVRION_ABI=linux bash repos/tests/userland/build.sh
+# o: KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh
+
 # TCG + KVM (si /dev/kvm) + interactivo + screenshot.
 bash repos/tests/qemu/matrix-smoke.sh
 

@@ -11,9 +11,10 @@ manual. El ejecutor local de la matriz de release es
 `scripts/ci-release-matrix.sh`. Aquí se concretan comandos, criterios,
 artefactos y aprovisionamiento de fixtures locales.
 
-Estado del repositorio: los cambios de la última oleada están commiteados y
-mergeados a `main`/`dev`; el árbol de trabajo local está limpio. El detalle de
-la matriz y de la validación local está dividido por bloques en [`docs/`](docs/).
+Estado del árbol: la pasada actual de extracción/neutralización (2026-12-29)
+está commiteada y pusheada a `dev` (sin merge a `main`); los cortes anteriores se
+conservan como referencia histórica. El detalle de la matriz y de la validación
+local está dividido por bloques en [`docs/`](docs/).
 
 ## Subpáginas
 

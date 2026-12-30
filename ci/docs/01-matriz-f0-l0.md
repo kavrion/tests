@@ -14,7 +14,7 @@ CPUs, RAM, discos y UKI llega en fases posteriores.
 | `fmt` | `cargo fmt --all -- --check` | sin diferencias | — |
 | `clippy` | `cargo clippy --workspace --all-targets --offline -- -D warnings` | sin warnings | — |
 | `clippy-uefi` | `cargo clippy -p kernel --target x86_64-unknown-uefi --features uefi --bin kernel-uefi --offline -- -D warnings` | sin warnings | — |
-| `host` | `cargo test --workspace --offline` | todos los tests de host verdes | log local |
+| `host` | `cargo test --workspace --offline` | todos los tests de host verdes (referencia 2026-12-29: 3067 passed, 0 failed, 1 ignored) | log local |
 | `packaging` | `bash repos/packaging/tests/run.sh` | tests de empaquetado verdes | log local |
 | `uefi-offline` | `CARGO_NET_OFFLINE=true cargo xtask uefi --release` | existe `target/x86_64-unknown-uefi/release/kernel-uefi.efi` | PE UEFI |
 | `boot-tcg` | `SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh` | `kernel: boot ok` + líneas ACPI/GOP/memoria | log serie |
@@ -39,7 +39,7 @@ CPUs, RAM, discos y UKI llega en fases posteriores.
 | `9p` | `python3 repos/tests/qemu/9p-smoke.py [ESP]` | `9p-smoke: OK`; valida 9p read-write sobre virtio-9p legacy: fase de lectura (`ls`/`cat`/`bb stat`/`nested`/`9p-ok`) y fase RW (create/mkdir/symlink/hard link/FIFO/rename/chmod/truncate) con verificación del share en el host (contenido, modo `600`, mtime `1234567890`, `nlink = 2`); exige busybox (`bb` y `bb sh`); no necesita `mkfs` | consola |
 | `persist` | `python3 repos/tests/qemu/persist-smoke.py [ESP]` | `persist-smoke: OK`; valida el overlay persistente `/persist` sobre 9p: dos arranques, `kernel: persist overlay ok`, escritura de `/persist/file.txt`, verificación de `root/upper/file.txt` y `root/lower` en el host y lectura tras el reinicio; requiere busybox (`bb sh`) y se omite si falta el fixture | consola |
 | `xpm` | `python3 repos/tests/qemu/xpm-smoke.py [ESP]` | `xpm-smoke: OK`; instala localmente un `.xp` con el binario dinámico de `cache/xpm/xpm-local` en `/usr/opt/xpm`; exige `xpm 0.1.1`, `XPM-VERSION=0`, `XPM-INSTALL=0`, symlink `xaudit-link -> xaudit-hello`, payload y `XPM-SMOKE-DONE`; necesita busybox (`bb sh`); la matriz omite el paso si falta el fixture y el smoke individual falla sin el bundle | consola |
-| `xpm-net` | `python3 repos/tests/qemu/xpm-net-smoke.py [ESP]` | `xpm-net-smoke: OK`; sincroniza, busca e instala por HTTP `xpm`/`xaudit-hello` (F3.2-a/b): repositorio local en `0.0.0.0:45680`, QEMU user-net y virtio-net legacy, `xpm -Sy`/`-Ss xaudit-hello`/instalación de `xaudit-hello`, `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`, `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE`; valida binario, symlink, payload y base de datos local; HTTP plano con `sig_level`/`database_sig_level="never"`; inyecta `userland/xpm-net.sh` en una ESP temporal y no toca `esp/`; requiere `cache/xpm/xpm-local`, busybox (`bb sh`) y el puerto 45680 libre | consola |
+| `xpm-net` | `python3 repos/tests/qemu/xpm-net-smoke.py [ESP]` | `xpm-net-smoke: OK`; sincroniza, busca e instala por HTTP `xpm`/`xaudit-hello` (F3.2-a/b): repositorio local en `0.0.0.0:45680`, QEMU user-net y virtio-net legacy, `xpm -Sy`/`-Ss xaudit-hello`/instalación de `xaudit-hello`, `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`, `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE`; valida binario, symlink, payload y base de datos local; HTTP plano con `sig_level`/`database_sig_level="never"`; inyecta `userland/linux/xpm-net.sh` en una ESP temporal y no toca `esp/`; requiere `cache/xpm/xpm-local`, busybox (`bb sh`) y el puerto 45680 libre | consola |
 | `xpm-aur` | `python3 repos/tests/qemu/xpm-aur-smoke.py [ESP]` | Tier 0 hermético del PIE `xpm-aur 0.1.4`: `--version`, `--help` y `XPM-AUR-VERSION=0`/`XPM-AUR-HELP=0`/`XPM-AUR-SMOKE-DONE`; el flujo AUR real se validó en el E2E del instalador online (sin smoke QEMU AUR dedicado; integración del helper en `xpm-aur`) | consola |
 | `gpg` | `python3 repos/tests/qemu/gpg-smoke.py [ESP]` | Firma GPG buena y manipulada con anillo legacy: `Good signature`, `GPG-GOOD=0`, `GPG-BAD=0` y `GPG-SMOKE-DONE` | consola |
 | `tls` | `python3 repos/tests/qemu/tls-smoke.py [ESP]` | TLS verificado con CA local y CA incorrecta en `0.0.0.0:45681`: `TLS-SMOKE=OK`, `TLS-SMOKE-GOOD=0`, `TLS-SMOKE-BAD-CA=0` y `TLS-SMOKE-DONE`; smoke hermético sin Internet ni DNS externo | consola |
@@ -73,7 +73,7 @@ de mknod y antes de job, usan virtio-net legacy y la red user-mode de QEMU
 (hermética, sin Internet ni DNS externo); xpm-net va después de xpm y antes de
 job, usa la misma red y virtio-net legacy con el puerto 45680, sirve un
 repositorio `xaudit` local e instala `xaudit-hello` por HTTP plano
-(`sig_level`/`database_sig_level="never"`), inyecta `userland/xpm-net.sh` en
+(`sig_level`/`database_sig_level="never"`), inyecta `userland/linux/xpm-net.sh` en
 una ESP temporal y exige `cache/xpm/xpm-local` y busybox; xpm-aur/gpg/tls
 tienen smokes propios con fixtures locales; 9p va después de tcp-server y antes
 de persist/xpm/xpm-net/job, usa virtio-9p legacy y ejecuta la fase RW con
@@ -364,9 +364,12 @@ si falta `python3` o `cache/xpm/xpm-local`, se omite con un aviso. El smoke
 arranca la ESP, ejecuta `bb sh /usr/opt/xpm/xpm-local.sh` y exige
 `xpm 0.1.1`, `XPM-VERSION=0`, `XPM-INSTALL=0`, el symlink
 `xaudit-link -> xaudit-hello`, el payload `payload` y `XPM-SMOKE-DONE`.
-`userland/xpm-local.sh` está versionado; la cache externa solo aporta
-`bin/xpm`, `lib/` y `share/*.xp`, que `build.sh` copia a `/usr/opt/xpm`. El
-smoke individual no hace preflight del bundle y falla si la imagen no lo lleva.
+`userland/linux/xpm-local.sh` está versionado (enlace simbólico en
+`userland/xpm-local.sh`); la cache externa solo aporta `bin/xpm`, `lib/` y
+`share/*.xp`, que `build.sh` copia a `/usr/opt/xpm` cuando se ejecuta con el
+gate Linux explícito (`KAVRION_ABI=linux` o
+`KAVRION_BUILD_LINUX_FIXTURES=1`; por defecto sale rc=2). El smoke individual
+no hace preflight del bundle y falla si la imagen no lo lleva.
 
 Después del xpm y antes de job, `matrix-smoke.sh` ejecuta
 `qemu/xpm-net-smoke.py` con `ACCEL=tcg` y el mismo `TIMEOUT`; `XPMNET=0` lo
@@ -374,14 +377,14 @@ omite y, si falta `python3`, `cache/xpm/xpm-local` o el fixture busybox, se
 omite con un aviso. El smoke genera un repositorio `xaudit` desde
 `cache/xpm/xpm-local/share/xaudit-hello-1.0.0-1-x86_64.xp`, lo sirve en
 `0.0.0.0:45680`, arranca QEMU con red user-mode y virtio-net legacy, inyecta
-`userland/xpm-net.sh` en una copia temporal del initramfs y ejecuta el `xpm`
+`userland/linux/xpm-net.sh` en una copia temporal del initramfs y ejecuta el `xpm`
 pristine `-Sy`/`-Ss xaudit-hello` e instala `xaudit-hello`. Exige
 `XPM-NET-SYNC=0`, `XPM-NET-SEARCH=0`, `XPM-NET-INSTALL=0`, `XPM-NET-BIN=0`,
 `XPM-NET-LINK=0`, `XPM-NET-PAYLOAD=0`, `XPM-NET-DB=0`, la entrada
 `xaudit/xaudit-hello 1.0.0-1` y `XPM-NET-SMOKE-DONE`; valida binario, symlink,
 payload y base de datos local, usa HTTP plano con
 `sig_level`/`database_sig_level="never"` y no modifica `esp/`. Si el puerto
-45680 está ocupado, falla antes de arrancar QEMU. `userland/xpm-net.sh` está
+45680 está ocupado, falla antes de arrancar QEMU. `userland/linux/xpm-net.sh` está
 versionado, pero `build.sh` no lo empaqueta: lo inyecta el smoke.
 Después del xpm-net se ejecutan `xpm-aur-smoke.py` (`XPMAUR=0` lo omite; tier 0
 del PIE `xpm-aur 0.1.4` con `XPM-AUR-VERSION=0`/`XPM-AUR-HELP=0`/

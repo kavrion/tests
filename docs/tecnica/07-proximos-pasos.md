@@ -33,49 +33,49 @@ integrados y se conservan como registro de la fase.
 12. Smoke e2e de metadatos locales F3.1-a con busybox en
     `qemu/fsmeta-smoke.py` (hecho): symlink, hard link, rename, chmod, chown,
     utimensat y mkdir/rmdir sobre tmpfs.
-13. Fixtures y smokes de F3.1-b (hechos): `userland/fsat.rs` +
+13. Fixtures y smokes de F3.1-b (hechos): `userland/linux/fsat.rs` +
     `qemu/fsat-smoke.py` (`FSAT=1`) para `*at` con `dirfd` real y
-    `userland/xattrflock.rs` + `qemu/xattrflock-smoke.py` (`XATTRFLOCK=1`)
+    `userland/linux/xattrflock.rs` + `qemu/xattrflock-smoke.py` (`XATTRFLOCK=1`)
     para xattrs y `flock`; ambos usan el helper `run_fixture_builtin` de la
     shell y se empaquetan siempre en el initramfs.
-14. Fixture y smoke de F3.1-c (hechos): `userland/mknod.rs` +
+14. Fixture y smoke de F3.1-c (hechos): `userland/linux/mknod.rs` +
     `qemu/mknod-smoke.py` (`MKNOD=1`) para `mknod`/`mknodat`, FIFO y nodos
     regulares, integrados en la matriz después de `xattrflock` y antes de
     `job`; `userland/build.sh` empaqueta siempre `bin/mknod`.
-15. Fixtures y smokes de F3.2 (hechos): `userland/net.rs` + `qemu/net-smoke.py`
+15. Fixtures y smokes de F3.2 (hechos): `userland/linux/net.rs` + `qemu/net-smoke.py`
     (`NET=1`) para UDP (`socket`, `bind` efímero, `getsockname`, `sendto`,
     `recvfrom` bloqueante y ping/pong contra `10.0.2.2:45678`) y
-    `userland/tcp.rs` + `qemu/tcp-smoke.py` (`TCP=1`) para TCP cliente
+    `userland/linux/tcp.rs` + `qemu/tcp-smoke.py` (`TCP=1`) para TCP cliente
     (`connect` a `10.0.2.2:45679` con reintento `EAGAIN`, `write`/`read` y
     ping/pong); ambos usan virtio-net legacy y la red user-mode de QEMU y se
     ejecutan entre `mknod` y `job`.
 16. Fixture y smoke de la región alta de usuario (base de 64 GiB, 4 GiB,
     `mmap` anónimo, `mprotect`/`munmap`, W+X anónimo privado, `EFAULT` y `SIGSEGV`) en
-    `userland/highmem.rs` y `qemu/high-smoke.py` (integrado con `HIGH=1` y
+    `userland/linux/highmem.rs` y `qemu/high-smoke.py` (integrado con `HIGH=1` y
     verde con el soporte de `kernel-core::user_space` y las VMAs de `kernel`).
 17. Fixture y smoke del `mmap` file-backed del Bloque 2 (tmpfs + `CpioFs`) en
-    `userland/filemap.rs` y `qemu/filemap-smoke.py` (integrado con
+    `userland/linux/filemap.rs` y `qemu/filemap-smoke.py` (integrado con
     `FILEMAP=1`; valida `MAP_SHARED|PROT_WRITE` en tmpfs con writeback/`msync`
     y `mprotect` RO->RW mediante `filemap: shared rw ok`, y acepta
     `filemap: cpio skip` si el kernel no monta el initramfs en `/usr`), con la
     closure dinámica mínima de `cache/rootfs` empaquetada por
     `userland/build.sh`.
-18. Test e2e del Bloque 3 integrado: builtin `dyn` en `userland/shell.rs`,
+18. Test e2e del Bloque 3 integrado: builtin `dyn` en `userland/linux/shell.rs`,
     `qemu/dyn-smoke.py` (`DYN=1`) y preflight del `initramfs.cpio` para exigir
     `hello-dyn` y `ld-linux`.
-19. Test e2e del Bloque 4 integrado: builtin `bash` en `userland/shell.rs`,
+19. Test e2e del Bloque 4 integrado: builtin `bash` en `userland/linux/shell.rs`,
     `qemu/bash-smoke.py` (`BASH=1`), closure de bash/coreutils en
     `userland/build.sh` y preflight del `initramfs.cpio` para exigir `bash`,
     `libreadline.so.8` y los coreutils del comando.
-20. Test e2e del Bloque 6 integrado: fixture `userland/pty.rs`, builtin `pty`
-    en `userland/shell.rs`, `qemu/pty-smoke.py` (`PTY=1`) y preflight del
+20. Test e2e del Bloque 6 integrado: fixture `userland/linux/pty.rs`, builtin `pty`
+    en `userland/linux/shell.rs`, `qemu/pty-smoke.py` (`PTY=1`) y preflight del
     `initramfs.cpio` para exigir `bin/pty`, `bash` y su closure.
-21. Test e2e del Bloque 7 integrado: fixture C `userland/pthread.c`
-    (create/join, mutex y condición), builtin `pthread` en `userland/shell.rs`,
+21. Test e2e del Bloque 7 integrado: fixture C `userland/linux/pthread.c`
+    (create/join, mutex y condición), builtin `pthread` en `userland/linux/shell.rs`,
     `qemu/pthread-smoke.py` (`PTHREAD=1`) y preflight del `initramfs.cpio` para
     exigir `usr/bin/pthread`, libc y el intérprete.
-22. Test e2e de F2.1: `userland/job.rs` + `qemu/job-smoke.py` (`JOB=1`) y
-    `userland/ptyjob.rs` + `qemu/ptyjob-smoke.py` (`PTYJOB=1`), con
+22. Test e2e de F2.1: `userland/linux/job.rs` + `qemu/job-smoke.py` (`JOB=1`) y
+    `userland/linux/ptyjob.rs` + `qemu/ptyjob-smoke.py` (`PTYJOB=1`), con
     `filemap` validando pins compartidos en `/proc/meminfo`.
 23. F3.3-a, F3.3-b y F3.3-c (hechos): nodos de bloque en
     `qemu/partition-smoke.py` (`/dev/vda1` como block special file y montaje
@@ -87,7 +87,7 @@ integrados y se conservan como registro de la fase.
     `job`.
 24. F3.2-a/b (hecho): sincronización, búsqueda e instalación HTTP de `xpm`
     en `qemu/xpm-net-smoke.py` (`XPMNET=1`) con el script guest
-    `userland/xpm-net.sh`, un repositorio `xaudit` generado desde
+    `userland/linux/xpm-net.sh`, un repositorio `xaudit` generado desde
     `cache/xpm/xpm-local/share/xaudit-hello-1.0.0-1-x86_64.xp`, servidor HTTP
     local en `0.0.0.0:45680`, QEMU user-net y virtio-net legacy. El smoke
     inyecta el script en una copia temporal del initramfs, ejecuta el `xpm`
@@ -101,7 +101,7 @@ integrados y se conservan como registro de la fase.
     E2E del instalador online (sin smoke QEMU AUR dedicado; la integración del
     helper se prueba en `xpm-aur`).
 25. F3.4 (hecho): instalación local de `xpm` en `qemu/xpm-smoke.py` (`XPM=1`)
-    con `userland/xpm-local.sh` versionado y el bundle externo
+    con `userland/linux/xpm-local.sh` versionado y el bundle externo
     `cache/xpm/xpm-local` (`bin/xpm`, `lib/`, `share/*.xp`) copiado a
     `/usr/opt/xpm`. La instalación está verde tras el cargador high-PIE grande,
     `fsync`/`fdatasync`, `futimens` vía `utimensat` con `UTIME_NULL`, los flags
@@ -145,12 +145,21 @@ dedicado; la integración del helper se prueba en `xpm-aur`).
 ## Validación local de referencia (2026-12-29)
 
 `cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
-**3006 passed, 0 failed, 1 ignored**; `cargo fmt --check`, clippy
-host/bare-metal/UEFI, `cargo xtask uefi --release --offline`, UEFI native-only
-`--features uefi` y `repos/packaging/tests/run.sh` OK. `mkxiso` no se re-ejecutó
-tras la última oleada (785/786 previo, caso 629 preexistente); no se ejecutaron
-smokes QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios
-están commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
+`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
+`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
+`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
+84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
+`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest);
+`cargo fmt --check`, clippy host/bare-metal/UEFI y builds release
+native-only/UEFI OK; `repos/packaging/tests/run.sh` OK. `userland/build.sh`
+está gateado: por defecto sale rc=2; el build Linux explícito usa
+`KAVRION_ABI=linux` (o `KAVRION_BUILD_LINUX_FIXTURES=1`), con fixtures fuente
+en `userland/linux/` y compositor compilado en ese build. No se ejecutaron
+smokes QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` (última pasada
+previa 785/786, caso 629 preexistente) ni `xpm`/`xpkg`/`xpm-aur`. La pasada
+actual está commiteada y pusheada a `dev` (sin merge a `main`).
 
 ## Validación histórica (2026-12-20)
 

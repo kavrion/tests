@@ -49,6 +49,8 @@ DEFAULT_OVMF_VARS = "/usr/share/edk2/x64/OVMF_VARS.4m.fd"
 DEFAULT_QEMU = "qemu-system-x86_64"
 DEFAULT_TIMEOUT = 120.0
 DEFAULT_ACCEL = "tcg"
+DEFAULT_MEMORY = "8G"
+MEMORY = os.environ.get("MEMORY", DEFAULT_MEMORY)
 
 ACPI_TABLES = re.compile(rb"kernel: acpi tables=([0-9]+) dsdt=(yes|no) ssdt=([0-9]+)")
 DMAR_UNITS = re.compile(rb"kernel: iommu dmar units=([0-9]+)")
@@ -257,7 +259,7 @@ def boot_once(
             "-machine",
             "q35",
             "-m",
-            "2G",
+            MEMORY,
             "-smp",
             "1",
             "-accel",

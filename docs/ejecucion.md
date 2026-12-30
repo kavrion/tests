@@ -8,7 +8,9 @@ QEMU/OVMF, en [`../qemu/README.md`](../qemu/README.md).
 ## Comandos
 
 ```bash
-# Desde el workspace
+# Desde el workspace: fixtures Linux (build.sh sin gate sale rc=2)
+KAVRION_ABI=linux bash repos/tests/userland/build.sh
+# o: KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh
 cargo xtask image
 cargo xtask screenshot
 

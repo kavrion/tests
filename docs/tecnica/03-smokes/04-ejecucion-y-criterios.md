@@ -25,7 +25,7 @@ su script; este catálogo resume el contrato y los marcadores.
 | input | `input-smoke.py` | `INPUT` | Arranque con `virtio-keyboard-pci,disable-legacy=on` y monitor HMP, `kernel: virtio-input name=...`, fixture `input`: VERSION/GID/NAME, bitmaps `EV_SYN`/`EV_KEY`, `poll(POLLIN)` y `KEY_A` inyectado con `sendkey a`; marcadores `input: name=...`, `input: bits ok`, `input: key ok`, `input: ok` e `input: status=0`. | ESP, OVMF, QEMU con `virtio-keyboard-pci` y `python3`; sin el dispositivo el smoke se omite. |
 | xhci input | `xhci-input-smoke.py` | `XHCI` | Arranque con `qemu-xhci` + `usb-kbd` (sin virtio), `kernel: virtio-input none`, `kernel: xhci ready` y el fixture `input` con `input: name=xhci-kbd`; inyecta `sendkey a` y exige `input: key ok`/`ok`/`status=0`, rechazando `kernel: xhci error`. | ESP, OVMF, QEMU con `qemu-xhci`/`usb-kbd` y `python3`; `XHCI=0` (por defecto) lo omite. |
 | iommu | `iommu-smoke.py` | `IOMMU` (0 por defecto) | Arranque q35 con `-device intel-iommu`: exige `kernel: acpi tables=N dsdt=yes|no ssdt=N`, `kernel: iommu dmar units=N` con `N>0`, `kernel: iommu remap ok`, `kernel: boot ok` y prompt, sin `acpi error`/`iommu error`; segundo arranque sin IOMMU: exige el inventario ACPI y `iommu dmar none` o ausencia, sin unidades DMAR/remap. `iommu-ir-smoke.py` valida IR y dominios por BDF. | ESP, OVMF, QEMU con `intel-iommu` y `python3`; se omite con `IOMMU=0`, sin `python3` o sin el dispositivo. |
-| compositor | `compositor-smoke.py` | `COMPOSITOR` | Presentación F4.3: arranque con `virtio-gpu-pci,disable-legacy=on`, `kernel: drm backend=virtio-gpu`, fixture `compositor` que enlaza `kernel-gfx`, compone terminal/editor/monitor 640x400, copia al dumb buffer con `pitch / 4`, presenta con `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y relee píxeles; marcadores `compositor: drm ok`, `render ok`, `flip ok`, `ok` y `status=0`. | ESP con `bin/compositor`, OVMF, QEMU con `virtio-gpu-pci` y `python3`; sin dispositivo o fixture se omite. |
+| compositor | `compositor-smoke.py` | `COMPOSITOR` | Presentación F4.3: arranque con `virtio-gpu-pci,disable-legacy=on`, `kernel: drm backend=virtio-gpu`, fixture `compositor` (`userland/linux/compositor.rs`, uAPI DRM Linux local, compilado con `KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`) que enlaza `kernel-gfx`, compone terminal/editor/monitor 640x400, copia al dumb buffer con `pitch / 4`, presenta con `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y relee píxeles; marcadores `compositor: drm ok`, `render ok`, `flip ok`, `ok` y `status=0`. | ESP con `bin/compositor`, OVMF, QEMU con `virtio-gpu-pci` y `python3`; sin dispositivo o fixture se omite. |
 | virtio | `virtio-smoke.py` | `VIRTIO` | virtio-blk legacy de lectura y virtio-rng. | Nada; crea su disco. |
 | ext4 | `ext4-smoke.py` | `EXT4` | ext4 read-only sobre virtio-blk. | `mkfs.ext4`; si falta, se omite. |
 | ext4 rw | `ext4-rw-smoke.py` | `EXT4RW` | ext4 read-write sobre virtio-blk: create, write, mkdir, rename, append, `O_TRUNC`, hard link, symlink/readlink, unlink y rmdir; verificación de la imagen con `debugfs` y `e2fsck -fn`. | `mkfs.ext4`; `debugfs`/`e2fsck` son opcionales. El fixture `bin/ext4rw` se empaqueta siempre. |
@@ -76,6 +76,14 @@ código 0 (modo estricto con `*_STRICT=1`).
 
 ## 31. Empaquetado de fixtures (`userland/build.sh`)
 
+Los fuentes Linux de los fixtures y scripts guest viven en
+`userland/linux/`; los scripts de la raíz de `userland/` son enlaces
+simbólicos a `linux/`. `userland/build.sh` está gateado: por defecto sale con
+rc=2 y muestra instrucciones, sin compilar ni empaquetar; el build Linux
+explícito se ejecuta con
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`).
+
 `userland/build.sh` empaqueta la closure dinámica mínima desde `cache/rootfs`
 del workspace cuando existe: `usr/bin/hello-dyn`, `lib64/ld-linux-x86-64.so.2`,
 `lib/ld-linux-x86-64.so.2`, `usr/lib/libc.so.6` y, si están,
@@ -87,7 +95,7 @@ la closure de bash/coreutils que exista en la cache (`usr/bin/bash`, `ls`,
 conservar symlinks y modos, crea los directorios que falten, informa
 `cache rootfs: incluida (N archivos, M de bash/coreutils)` o
 `cache rootfs: no encontrada` y nunca copia el rootfs completo. Desde el
-Bloque 7, si existen `gcc`/`cc` y `cache/rootfs`, compila `userland/pthread.c`
+Bloque 7, si existen `gcc`/`cc` y `cache/rootfs`, compila `userland/linux/pthread.c`
 con `-O2 -pthread` en `build/pthread.elf`, lo copia a `usr/bin/pthread`, exige
 que su interpreter sea `/lib64/ld-linux-x86-64.so.2` y que tenga
 `NEEDED libc.so.6`, y lo exige en el cpio; sin compilador avisa
@@ -114,11 +122,13 @@ en `build.sh` y la lista del kernel.
 
 Si existe `cache/xpm/xpm-local`, `build.sh` copia `bin/xpm`, las bibliotecas
 de `lib/` y el paquete `share/*.xp` a `usr/opt/xpm`, copia el script
-versionado `userland/xpm-local.sh` al mismo directorio y exige
+versionado `userland/linux/xpm-local.sh` (enlace simbólico en
+`userland/xpm-local.sh`) al mismo directorio y exige
 `usr/opt/xpm/bin/xpm`, `usr/opt/xpm/xpm-local.sh` y el `.xp` en el cpio. La
 cache solo aporta el binario, las bibliotecas y el paquete; el script de
-instalación es parte del repo. `userland/xpm-net.sh`, `xpm-aur.sh`,
-`gpg-smoke.sh` y `tls-smoke.sh` también se versionan, pero `build.sh` no los
+instalación es parte del repo. `userland/linux/xpm-net.sh`, `xpm-aur.sh`,
+`gpg-smoke.sh` y `tls-smoke.sh` también se versionan (con enlaces simbólicos
+en la raíz de `userland/`), pero `build.sh` no los
 empaqueta: los inyectan sus smokes en una copia temporal del initramfs. Si la
 cache no existe, el cpio sigue siendo válido, `build.sh` avisa y la matriz omite
 los pasos `xpm` y `xpm-net`; el smoke individual de `xpm` no hace preflight y

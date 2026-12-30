@@ -58,13 +58,21 @@ cobertura incompleta de errores ICMP; los smokes son herméticos sin Internet ni
 DNS externo.
 
 **Validación local de referencia (2026-12-29).** `cargo test --workspace
---offline --no-fail-fast -- --test-threads=1` = **3006 passed, 0 failed, 1
-ignored**; `cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi
---release --offline`, UEFI native-only `--features uefi` y
-`repos/packaging/tests/run.sh` OK. `mkxiso` no se re-ejecutó tras la última
-oleada (785/786 previo, caso 629 preexistente); no se ejecutaron smokes
-QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios están
-commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+--offline --no-fail-fast -- --test-threads=1` = **3067 passed, 0 failed, 1
+ignored** (`kavrion-abi` 33, `abi-native` 3, `abi-linux` 811 = 50 contrato +
+761 adaptador y 50 standalone, `kernel-boot` 3, `kernel-core` 231 lib + 25 de
+arquitectura, `kernel-services` 703, `kernel-fs` 285, `kernel-net` 168 = 82
+unit + 86 integración, `kernel-gfx` 84 = 59 unit + 25 integración,
+`kernel-drivers` 404, `kernel-libs` 61, `kernel-user` 22, `kernel-tools` 6,
+`kernel` 5 default y 5 con `abi-linux`, `libs/ext4-ro` 120,
+`libs/free-list-alloc` 14, `kma` 88 + 1 doctest); `cargo fmt --check`, clippy
+host/bare-metal/UEFI y builds release native-only/UEFI OK;
+`repos/packaging/tests/run.sh` OK. `userland/build.sh` está gateado: por
+defecto sale rc=2; usar `KAVRION_ABI=linux bash
+repos/tests/userland/build.sh` (o `KAVRION_BUILD_LINUX_FIXTURES=1`), con
+fixtures fuente en `userland/linux/`. No se ejecutaron smokes QEMU/libvirt/E2E,
+builds de ISO, `xtask image`, `mkxiso` (última pasada previa 785/786, caso 629
+preexistente) ni `xpm`/`xpkg`/`xpm-aur`. La pasada actual está commiteada y pusheada a `dev` (sin merge a `main`).
 
 **Validación histórica (2026-12-20).** La matriz local
 `scripts/ci-release-matrix.sh` pasó con **16 PASS / 0 FAIL / 7 SKIP** (pasos

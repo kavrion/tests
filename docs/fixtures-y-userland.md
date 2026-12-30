@@ -1,13 +1,17 @@
 # Fixtures y userland
 
-Detalle de los fixtures de `userland/` y de su empaquetado. El contrato de los
-binarios, el layout ELF, el ABI de syscalls y la verificación manual están en
-[`../userland/README.md`](../userland/README.md); el mapa de archivos y las
-reglas de extensión, en [`estructura.md`](estructura.md).
+Detalle de los fixtures de `userland/` y de su empaquetado. Los fuentes Linux
+viven en `userland/linux/` (los scripts de la raíz son enlaces simbólicos a
+`linux/`) y `userland/build.sh` está gateado: por defecto sale rc=2; el build
+explícito se ejecuta con `KAVRION_ABI=linux bash
+repos/tests/userland/build.sh` (o `KAVRION_BUILD_LINUX_FIXTURES=1`). El
+contrato de los binarios, el layout ELF, el ABI de syscalls y la verificación
+manual están en [`../userland/README.md`](../userland/README.md); el mapa de
+archivos y las reglas de extensión, en [`estructura.md`](estructura.md).
 
 ## Fixture pthread
 
-`userland/pthread.c` es el fixture del Bloque 7 (hilos reales y futex
+`userland/linux/pthread.c` es el fixture del Bloque 7 (hilos reales y futex
 compartido). Es C con glibc: crea dos hilos con `pthread_create` que
 incrementan un contador protegido con `pthread_mutex_lock`/`unlock` 10000 veces
 cada uno, hace `pthread_join` de ambos y comprueba que el total es 20000
@@ -44,14 +48,14 @@ cache trae bash, la verificación del cpio exige `usr/bin/bash` y
 `usr/lib/libreadline.so.8`; si falta alguno, avisa de que `bash-smoke.py`
 fallará. El cpio resultante incluye esos ficheros para que el kernel pueda
 montar el initramfs como `CpioFs` en `/usr`, `/lib` y `/lib64`. El fixture
-estático `bin/pty` (desde `userland/pty.rs`) se empaqueta siempre; además
+estático `bin/pty` (desde `userland/linux/pty.rs`) se empaqueta siempre; además
 `pty-smoke.py` exige `usr/bin/bash` y la closure de readline/ncursesw. Los
-fixtures `bin/job` (`userland/job.rs`) y `bin/ptyjob` (`userland/ptyjob.rs`)
+fixtures `bin/job` (`userland/linux/job.rs`) y `bin/ptyjob` (`userland/linux/ptyjob.rs`)
 también se empaquetan siempre; `ptyjob-smoke.py` exige `bin/ptyjob` y la misma
 closure de bash. `build.sh` verifica `bin/job`, `bin/pty` y `bin/ptyjob` en el
 cpio como el resto de fixtures. Desde el
 Bloque 7, cuando existen `gcc`/`cc` y `cache/rootfs`, compila
-`userland/pthread.c` con `-O2 -pthread` en `build/pthread.elf`, lo copia a
+`userland/linux/pthread.c` con `-O2 -pthread` en `build/pthread.elf`, lo copia a
 `usr/bin/pthread`, comprueba con `readelf` que es un ELF dinámico con
 interpreter `/lib64/ld-linux-x86-64.so.2` y `NEEDED libc.so.6`, y exige
 `usr/bin/pthread` en el cpio; si no hay compilador avisa

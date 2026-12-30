@@ -177,7 +177,7 @@ Limitación: cubre `flock`, no `fcntl` locks.
 Espera `kernel> `, envía `mknod` y exige `mknod: ok`, `mknod: status=0` (en
 cualquier orden) y el prompt siguiente. El builtin `mknod` de la shell usa
 `run_fixture_builtin` para hacer `fork` + `execve("/bin/mknod")`; el fixture
-`userland/mknod.rs` abre `/tmp` con `openat(AT_FDCWD, O_RDONLY|O_DIRECTORY)` y:
+`userland/linux/mknod.rs` abre `/tmp` con `openat(AT_FDCWD, O_RDONLY|O_DIRECTORY)` y:
 
 - limpia restos de una ejecución anterior con `unlinkat` (y `AT_REMOVEDIR` para
   el directorio) y crea `/tmp/mknod` con `mkdirat`.

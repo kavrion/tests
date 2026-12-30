@@ -19,18 +19,26 @@ runners hospedados. Toda la validación se ejecuta en local:
   ejecutan también los pasos KVM. La matriz funcional usa TCG y KVM local; los
   smokes de laboratorio/seguridad/sandbox se ejecutan a mano.
 
-Validación local de referencia (2026-12-29, extracción de semántica Linux
-residual y KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
---test-threads=1` = **3006 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
-`abi-native` 3, `abi-linux` 773 = 50 contrato + 723 adaptador y 50 standalone,
-`kernel-core` 230 + 5 de arquitectura, `kernel-services` 705, `kernel-fs` 280,
-`kernel-net` 166, `kernel-gfx` 59 unit + 28 integración, `kernel-drivers` 404,
-`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`);
-`cargo fmt --check`, clippy host/bare-metal/UEFI, `cargo xtask uefi --release
---offline`, UEFI native-only `--features uefi` y `repos/packaging/tests/run.sh`
-OK; `mkxiso` no re-ejecutado tras la última oleada (785/786 previo, caso 629
-preexistente); no ejecutados smokes QEMU/libvirt/E2E, builds de ISO ni
-`xpm`/`xpkg`/`xpm-aur`.
+Validación local de referencia (2026-12-29, extracción/neutralización de
+semántica Linux residual en core/services/net/fs/gfx/drivers/fd y guard):
+`cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
+**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
+`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
+`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
+`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
+84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
+`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest); `cargo
+fmt --check`, clippy host/bare-metal/UEFI, builds release native-only y UEFI
+(`--features uefi,abi-linux`), `cargo tree -p kernel` (default sin `abi-linux`;
+con feature lo incluye) y `repos/packaging/tests/run.sh` OK.
+`repos/tests/userland/build.sh` está gateado: por defecto sale rc=2 con
+instrucciones; el build explícito Linux usa `KAVRION_ABI=linux` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`), con fixtures fuente en `userland/linux/` y
+enlaces simbólicos de scripts en `userland/`; el compositor define su uAPI DRM
+Linux local y compila en ese build. No ejecutados smokes QEMU/libvirt/E2E,
+builds de ISO, `xtask image`, `mkxiso` (última pasada previa 785/786, caso 629
+preexistente) ni `xpm`/`xpkg`/`xpm-aur`. La pasada actual está en el commiteada y pusheada a `dev` (sin merge a `main`).
 
 Validación histórica (2026-12-20): `scripts/ci-release-matrix.sh`
 pasó con **16 PASS / 0 FAIL / 7 SKIP** (pasos opt-in o sin rootfs F6 cacheado),
@@ -65,7 +73,8 @@ Los fixtures no se versionan y deben existir en `cache/` de la máquina local:
   `/usr/local/bin/wayland-lab-probe.sh`, shim `f6-sysconf.so`). Sin ella,
   F6/Mesa/Wayland se omiten.
 - `cache/rootfs`: closure dinámica mínima (glibc, `ld.so`, bash/coreutils,
-  `hello-dyn`) que `userland/build.sh` empaqueta en el `initramfs.cpio` cuando
+  `hello-dyn`) que `userland/build.sh` (con `KAVRION_ABI=linux` o
+  `KAVRION_BUILD_LINUX_FIXTURES=1`) empaqueta en el `initramfs.cpio` cuando
   existe. Sin ella, `dyn`/`bash`/`pty`/`ptyjob`/`pthread` no pueden ejecutarse.
 - `cache/xpm/xpm-local`: bundle opcional de `xpm` para `xpm-smoke.py` y
   `xpm-net-smoke.py`.

@@ -8,6 +8,12 @@ cargador ELF, matriz de humo y validación local (sin CI remoto). No es un crate
 tiene `Cargo.toml` y no se ejecuta con `cargo test -p kernel-tests`. Los tests se
 lanzan con scripts de `qemu/` y `python3`.
 
+Los fixtures Linux fuente viven en `userland/linux/`; `userland/build.sh` está
+gateado y por defecto sale con rc=2: el build explícito es
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`). La pasada actual de código y documentación (2026-12-29)
+está commiteada y pusheada a `dev` (sin merge a `main`).
+
 Este directorio es el portal de navegación. [`tecnica.md`](tecnica.md) es el
 índice de la documentación técnica; el detalle por dominio vive en
 [`tecnica/`](tecnica/) y el mapa de código y las reglas de extensión, en

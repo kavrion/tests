@@ -130,15 +130,25 @@ mano y no están cableados en `matrix-smoke.sh` ni en CI remoto (no existe).
 
 ## Validación local
 
-Validación local de referencia vigente (2026-12-29, extracción de semántica
-Linux residual y KNA-1 ampliada): `cargo test --workspace --offline
---no-fail-fast -- --test-threads=1` = **3006 passed, 0 failed, 1 ignored**;
-también pasaron `cargo fmt --check`, clippy host/bare-metal/UEFI,
-`cargo xtask uefi --release --offline`, UEFI native-only `--features uefi` y
-`repos/packaging/tests/run.sh`. `mkxiso` no se re-ejecutó tras la última oleada
-(785/786 previo, caso 629 preexistente); no se ejecutaron smokes
-QEMU/libvirt/E2E, builds de ISO ni `xpm`/`xpkg`/`xpm-aur`. Los cambios están
-commiteados y mergeados a `main`/`dev`; el árbol de trabajo está limpio.
+Validación local de referencia vigente (2026-12-29,
+extracción/neutralización de semántica Linux residual en
+core/services/net/fs/gfx/drivers/fd y guard):
+`cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
+**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
+`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
+`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
+`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
+84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
+`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest); también
+pasaron `cargo fmt --check`, clippy host/bare-metal/UEFI, builds release
+native-only/UEFI, `cargo tree -p kernel` (default sin `abi-linux`; con feature
+lo incluye) y `repos/packaging/tests/run.sh`. `userland/build.sh` está gateado:
+por defecto sale rc=2; el build explícito Linux usa `KAVRION_ABI=linux` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`), con fixtures fuente en `userland/linux/` y
+compositor compilado en ese build. No se ejecutaron smokes QEMU/libvirt/E2E,
+builds de ISO, `xtask image`, `mkxiso` (última pasada previa 785/786, caso 629
+preexistente) ni `xpm`/`xpkg`/`xpm-aur`. La pasada actual está commiteada y pusheada a `dev` (sin merge a `main`).
 
 ### Validación histórica (2026-12-20)
 

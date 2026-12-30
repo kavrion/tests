@@ -12,9 +12,14 @@
   pty, ptyjob, pthread y los de laboratorio/seguridad (solo biblioteca
   estándar). Si falta, `matrix-smoke.sh` omite el paso con un aviso; con
   `INTERACTIVE=1` explícito el fallo es intencionado.
-- `gcc` o `cc` (opcional) para compilar el fixture C `pthread.c`; sin
-  compilador, `userland/build.sh` avisa `pthread: fixture omitido (sin gcc)` y
-  la matriz omite el paso pthread.
+- `gcc` o `cc` (opcional) para compilar el fixture C `userland/linux/pthread.c`;
+  sin compilador, `userland/build.sh` avisa
+  `pthread: fixture omitido (sin gcc)` y la matriz omite el paso pthread.
+- `userland/build.sh` está gateado al ABI Linux: por defecto sale rc=2 con
+  instrucciones; para generar `userland/build/*.elf` e `initramfs.cpio` hay
+  que ejecutarlo con `KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`.
+  Los fuentes Linux viven en `userland/linux/` y los scripts de la raíz de
+  `userland/` son enlaces simbólicos a `linux/`.
 - `cache/rootfs` (fixture externo del workspace) para que el initramfs incluya
   la closure de hello-dyn y la de bash/coreutils; sin ella, `bash-smoke.py` y
   `pty-smoke.py` fallan en el preflight del cpio con un mensaje claro y
@@ -22,9 +27,10 @@
   con aviso cuando falta `build/pthread.elf`).
 - `cache/xpm/xpm-local` (fixture externo) para `xpm-smoke.py` y
   `xpm-net-smoke.py`: aporta `bin/xpm`, `lib/` y `share/*.xp`;
-  `userland/xpm-local.sh` y `userland/xpm-net.sh` se versionan. `build.sh`
-  copia el bundle y `xpm-local.sh` a `/usr/opt/xpm`; `xpm-net.sh` lo inyecta su
-  smoke en una ESP temporal. Sin este directorio la matriz omite `xpm` y
+  `userland/linux/xpm-local.sh` y `userland/linux/xpm-net.sh` se versionan
+  (enlaces simbólicos en la raíz de `userland/`). `build.sh` (con el gate Linux
+  explícito) copia el bundle y `xpm-local.sh` a `/usr/opt/xpm`; `xpm-net.sh` lo
+  inyecta su smoke en una ESP temporal. Sin este directorio la matriz omite `xpm` y
   `xpm-net`; el smoke individual de `xpm` falla si la imagen no lleva el bundle
   y el de `xpm-net` se omite si falta la cache o el fixture busybox.
 - `cache/xpm/xpm-aur/bin/xpm-aur` (fixture externo) y sus bibliotecas de
@@ -84,8 +90,10 @@ Los fixtures `cache/rootfs`, `cache/xpm/xpm-local`, `cache/f6/arch-rootfs.img`,
 `cache/tools/root` y `userland/build/busybox` no se versionan. Si faltan, los
 pasos que dependen de ellos se omiten con aviso o se desactivan; para cubrir la
 closure dinámica (`dyn`, `bash`, `pty`, `ptyjob`, `pthread`) hay que aportar
-`cache/rootfs` antes de `cargo xtask image` en la máquina local. No hay CI
-remoto ni runner hospedado.
+`cache/rootfs` y generar el initramfs con
+`KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh`) antes de
+`cargo xtask image` en la máquina local. No hay CI remoto ni runner hospedado.
 
 ## 3. Desde un checkout limpio
 
@@ -102,7 +110,8 @@ cargo test --workspace
 CARGO_NET_OFFLINE=true cargo xtask uefi --release
 test -f target/x86_64-unknown-uefi/release/kernel-uefi.efi
 
-# Staging de la ESP para el smoke (debug por defecto).
+# Fixtures Linux y staging de la ESP para el smoke (debug por defecto).
+KAVRION_ABI=linux bash repos/tests/userland/build.sh
 cargo xtask image
 SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh
 python3 repos/tests/qemu/virtio-smoke.py

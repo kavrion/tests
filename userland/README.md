@@ -3,12 +3,21 @@
 [← Índice del repositorio](../README.md)
 
 Programas de usuario x86_64, estáticos y sin libc, pensados como **prueba de
-humo** del cargador ELF y de las entradas de syscalls del kernel. `hello.rs`
-escribe `hello from userland\n` por stdout y usa `int 0x80` como fixture de
-compatibilidad; `shell.rs` es el `init` interactivo del initramfs con ABI Linux
-x86_64 (`syscall`), y el resto de fixtures cubre `execve`, señales, memoria de
-usuario, `mmap` file-backed, `*at`, xattrs/`flock`, `mknod`/FIFO, red virtual,
-PTY/job control, hilos glibc y busybox opcional.
+humo** del cargador ELF y de las entradas de syscalls del kernel. Los fuentes
+Linux viven en `linux/` (`*.rs`, `pthread.c`, `gpg-smoke.sh`, `tls-smoke.sh` y
+`xpm-*.sh`); los scripts de la raíz (`gpg-smoke.sh`, `tls-smoke.sh`,
+`xpm-local.sh`, `xpm-net.sh`, `xpm-aur.sh`) son enlaces simbólicos a `linux/`.
+`linux/hello.rs` escribe `hello from userland\n` por stdout y usa `int 0x80`
+como fixture de compatibilidad; `linux/shell.rs` es el `init` interactivo del
+initramfs con ABI Linux x86_64 (`syscall`), y el resto de fixtures cubre
+`execve`, señales, memoria de usuario, `mmap` file-backed, `*at`,
+xattrs/`flock`, `mknod`/FIFO, red virtual, PTY/job control, hilos glibc y
+busybox opcional.
+
+`build.sh` está gateado al ABI Linux: por defecto sale con rc=2 sin compilar
+ni empaquetar y muestra las instrucciones; hay que ejecutarlo explícitamente
+con `KAVRION_ABI=linux bash repos/tests/userland/build.sh` o con
+`KAVRION_BUILD_LINUX_FIXTURES=1`.
 
 > **Esto es un fixture de pruebas, no un producto.** No hay ABI estable; puede
 > cambiar o desaparecer cuando el kernel avance de nivel.

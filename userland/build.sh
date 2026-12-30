@@ -8,8 +8,13 @@
 # --release --offline). Si cargo o el rlib no están disponibles, el fixture se
 # omite con un aviso documentado; el resto del initramfs sigue siendo válido.
 #
-# Uso:
-#   bash build.sh          # o ./build.sh
+# Uso (Linux x86_64 ABI, gated):
+#   KAVRION_ABI=linux bash build.sh
+#   KAVRION_BUILD_LINUX_FIXTURES=1 bash build.sh
+#
+# Sin KAVRION_ABI=linux o KAVRION_BUILD_LINUX_FIXTURES=1 el script no compila
+# ni empaqueta los fixtures Linux y termina con error. Los fixtures fuente
+# viven en linux/; user.ld/user-compositor.ld siguen en este directorio.
 #
 # Salidas:
 #   build/hello.elf        ELF estático x86_64 con entry en 0x400000
@@ -48,12 +53,34 @@
 # con un aviso y el cpio sigue siendo válido.
 set -euo pipefail
 
-# --- Toolchain ---------------------------------------------------------------
-# Preferimos el entorno del kernel si existe; si no, el rustup del usuario;
-# en último término, el rustc del PATH.
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$script_dir"
 workspace_root="$(cd -- "$script_dir/../../.." && pwd)"
+
+# --- Linux ABI fixture gate --------------------------------------------------
+# Fixtures under linux/ issue raw Linux x86_64 syscalls and Linux DRM/input
+# UAPI ioctls. The native fixture path must not compile or package them.
+if [[ "${KAVRION_ABI:-}" != "linux" && "${KAVRION_BUILD_LINUX_FIXTURES:-0}" != "1" ]]; then
+    cat >&2 <<'EOF'
+error: repos/tests/userland/build.sh builds the Linux x86_64 ABI fixture set.
+       Raw Linux-syscall fixtures live under repos/tests/userland/linux/ and
+       are excluded from the native fixture path by default.
+       Run explicitly with KAVRION_ABI=linux or KAVRION_BUILD_LINUX_FIXTURES=1:
+         KAVRION_ABI=linux bash repos/tests/userland/build.sh
+         KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh
+       Outputs when enabled: repos/tests/userland/build/*.elf and build/initramfs.cpio.
+EOF
+    exit 2
+fi
+fixture_dir="$script_dir/linux"
+if [[ ! -d "$fixture_dir" ]]; then
+    echo "error: missing Linux fixture directory: $fixture_dir" >&2
+    exit 1
+fi
+
+# --- Toolchain ---------------------------------------------------------------
+# Preferimos el entorno del kernel si existe; si no, el rustup del usuario;
+# en último término, el rustc del PATH.
 if [[ -f "$workspace_root/scripts/env.sh" ]]; then
     # shellcheck disable=SC1091
     source "$workspace_root/scripts/env.sh"
@@ -137,10 +164,10 @@ for program in hello shell echo spin fpu sig polltest highmem filemap job pty pt
         -C strip=symbols \
         "${LINKER_ARG[@]}" \
         -C link-arg=-nostdlib \
-        -C link-arg=-Tuser.ld \
+        -C "link-arg=-T$script_dir/user.ld" \
         -C link-arg=--build-id=none \
         -o "build/$program.elf" \
-        "$program.rs"
+        "$fixture_dir/$program.rs"
 done
 set +x
 
@@ -157,12 +184,12 @@ if [[ "$compositor_included" == "1" ]]; then
         -C strip=symbols \
         "${LINKER_ARG[@]}" \
         -C link-arg=-nostdlib \
-        -C link-arg=-Tuser-compositor.ld \
+        -C "link-arg=-T$script_dir/user-compositor.ld" \
         -C link-arg=--build-id=none \
         -L "dependency=$kernel_gfx_deps" \
         --extern "kernel_gfx=$kernel_gfx_rlib" \
         -o build/compositor.elf \
-        compositor.rs
+        "$fixture_dir/compositor.rs"
     set +x
 else
     echo
@@ -328,7 +355,7 @@ fi
 if [[ -n "$pthread_cc" && -d "$cache_rootfs" ]]; then
     echo
     echo "== pthread =="
-    "$pthread_cc" -O2 -pthread -o build/pthread.elf pthread.c
+    "$pthread_cc" -O2 -pthread -o build/pthread.elf "$fixture_dir/pthread.c"
     mkdir -p build/initramfs-root/usr/bin
     cp build/pthread.elf build/initramfs-root/usr/bin/pthread
     chmod 0755 build/initramfs-root/usr/bin/pthread
@@ -382,7 +409,7 @@ if [[ -d "$xpm_bundle" ]]; then
     cp "$xpm_bundle/lib/libgcc_s.so.1" build/initramfs-root/usr/opt/xpm/lib/
     cp "$xpm_bundle/share/xaudit-hello-1.0.0-1-x86_64.xp" \
         build/initramfs-root/usr/opt/xpm/share/
-    cp "$script_dir/xpm-local.sh" build/initramfs-root/usr/opt/xpm/xpm-local.sh
+    cp "$fixture_dir/xpm-local.sh" build/initramfs-root/usr/opt/xpm/xpm-local.sh
     chmod 0755 build/initramfs-root/usr/opt/xpm/bin/xpm \
         build/initramfs-root/usr/opt/xpm/xpm-local.sh
     xpm_included=1

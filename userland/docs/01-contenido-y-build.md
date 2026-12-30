@@ -3,7 +3,11 @@
 [← Índice](../README.md) · [Siguiente: ABI de syscalls →](02-abi-syscalls.md)
 
 Programas de usuario x86_64, estáticos y sin libc, pensados como **prueba de
-humo** del cargador ELF y de las entradas de syscalls del kernel. `hello.rs`
+humo** del cargador ELF y de las entradas de syscalls del kernel. Los fuentes
+de los fixtures Linux viven en `linux/` (`*.rs`, `pthread.c`, `gpg-smoke.sh`,
+`tls-smoke.sh` y `xpm-*.sh`); en la raíz de `userland/` quedan `user.ld`,
+`user-compositor.ld`, `build.sh`, esta documentación y enlaces simbólicos de
+los scripts a `linux/`. `linux/hello.rs`
 escribe `hello from userland\n` por stdout, valida que `.data`/`.bss` se
 cargaron bien y usa `int 0x80` (ABI i386) como fixture de compatibilidad.
 `shell.rs` es el `init` interactivo del initramfs y usa la instrucción nativa
@@ -45,16 +49,16 @@ deshabilita el CRTC, hace `RMFB`, `munmap` y `DESTROY_DUMB`, y escribe
 `EVIOCGBIT(EV_KEY,96)`, se bloquea en `poll(POLLIN)` y espera un
 `EV_KEY`/`KEY_A`/press inyectado por el monitor de QEMU; escribe
 `input: name=...`, `input: bits ok`, `input: key ok` e `input: ok`.
-`compositor.rs` es `/bin/compositor` (F4.3): enlaza el rlib real de
+`linux/compositor.rs` es `/bin/compositor` (F4.3): enlaza el rlib real de
 `kernel-gfx` para `x86_64-unknown-none`, compone una escena determinista
 (terminal, editor y monitor) en una superficie de 640x400, la copia a un dumb
 buffer `XRGB8888` con `pitch / 4`, la presenta con
 `ADDFB2`/`SETCRTC`/`PAGE_FLIP` y relee píxeles del mapping para comprobar
 bordes, títulos y texto. Marcadores: `compositor: drm ok`, `render ok`,
-`flip ok` y `ok`; un fallo imprime `compositor: fail step=<n>`. Pendiente
-(2026-12-29): este fixture (fuera de los tests del workspace) aún usa
-constantes DRM antiguas y debe actualizarse al modelo neutral de `kernel-gfx` y
-a la uAPI de `abi-linux`.
+`flip ok` y `ok`; un fallo imprime `compositor: fail step=<n>`. El fixture
+define su propia uAPI DRM Linux local (constantes y structs `DRM_IOCTL_*`/
+`drm_*` del contrato uAPI) sin importar el antiguo `kernel_gfx::drm::*`, y
+compila en el build Linux explícito.
 `fsat.rs` es `/bin/fsat`: abre `/tmp` con
 `openat(AT_FDCWD, O_RDONLY|O_DIRECTORY)` y usa ese descriptor en
 `newfstatat`, `mkdirat`, `symlinkat`, `readlinkat`, `linkat`, `renameat`,
@@ -151,6 +155,11 @@ certificados), sin tocar el initramfs versionado ni `build.sh`.
 
 ## Contenido
 
+Los nombres de la tabla son relativos a `linux/` para los fixtures y scripts
+fuente; `user.ld`, `user-compositor.ld`, `build.sh`, `build/` y la
+documentación están en la raíz de `userland/`. Los scripts de la raíz son
+enlaces simbólicos a los de `linux/`.
+
 | Archivo | Descripción |
 |---|---|
 | `hello.rs` | Fixture de compatibilidad: `#![no_std]`, `#![no_main]`, `_start`, panic handler, wrappers `int 0x80`. |
@@ -183,7 +192,7 @@ certificados), sin tocar el initramfs versionado ni `build.sh`.
 | `gpg-smoke.sh` | Script guest versionado (F3, firmas GPG): copia `pubring.gpg` a `/tmp/f3gpg` (chmod 700), ejecuta `gpg --batch --no-tty --no-default-keyring --homedir ... --verify` sobre el payload bueno y sobre la copia manipulada, e imprime `GPG-GOOD=0` (código 0 y `Good signature`), `GPG-BAD=0` (rechazo con código distinto de 0) y `GPG-SMOKE-DONE`. `qemu/gpg-smoke.py` lo inyecta en una ESP temporal; `build.sh` no lo empaqueta. |
 | `tls-smoke.sh` | Script guest versionado (F3, TLS verificado): fija `LD_LIBRARY_PATH=/usr/opt/f3/lib`, ejecuta `/usr/opt/f3/bin/tls-fetch 10.0.2.2 45681 <ca>` para obtener el payload servido y repite con la CA incorrecta; exige `TLS-SMOKE=OK` con el payload, rechazo de la CA mala y emite `TLS-SMOKE-GOOD=0`, `TLS-SMOKE-BAD-CA=0` y `TLS-SMOKE-DONE`. `qemu/tls-smoke.py` lo inyecta en una ESP temporal; `build.sh` no lo empaqueta. |
 | `user.ld` | Script del linker: base `0x400000`, `ENTRY(_start)`, segmentos R-X y RW. |
-| `build.sh` | Compila `kernel-gfx` como rlib no_std (`cargo build -p kernel-gfx --target x86_64-unknown-none --release --offline`) y los fixtures Rust (incluidos `fsat`, `xattrflock`, `mknod`, `net`, `tcp`, `tcp-server`, `drm`, `input` y `compositor`), compila `pthread.c` con `gcc`/`cc -O2 -pthread` si hay compilador y `cache/rootfs`, empaqueta la closure de `cache/rootfs` (hello-dyn y bash/coreutils), crea los symlinks de `APPLETS` si existe `build/busybox`, copia el bundle `cache/xpm/xpm-local` y `xpm-local.sh` a `usr/opt/xpm` si existe (no copia `xpm-net.sh` ni `xpm-aur.sh`, que inyectan sus smokes), crea el cpio y verifica el resultado (incluidos `bin/fsat`, `bin/xattrflock`, `bin/mknod`, `bin/net`, `bin/tcp`, `bin/tcp-server`, `bin/drm`, `bin/input`, `bin/compositor` cuando hay rlib, el intérprete de `pthread.elf` y el bundle xpm cuando se copió). Si falta cargo o el rlib, avisa y omite solo el compositor. |
+| `build.sh` | Gateado al ABI Linux: sin `KAVRION_ABI=linux` ni `KAVRION_BUILD_LINUX_FIXTURES=1` sale con rc=2 e instrucciones, sin compilar ni empaquetar. Con el gate activo compila `kernel-gfx` como rlib no_std (`cargo build -p kernel-gfx --target x86_64-unknown-none --release --offline`) y los fixtures Rust de `linux/` (incluidos `fsat`, `xattrflock`, `mknod`, `net`, `tcp`, `tcp-server`, `drm`, `input` y `compositor`), compila `linux/pthread.c` con `gcc`/`cc -O2 -pthread` si hay compilador y `cache/rootfs`, empaqueta la closure de `cache/rootfs` (hello-dyn y bash/coreutils), crea los symlinks de `APPLETS` si existe `build/busybox`, copia el bundle `cache/xpm/xpm-local` y `linux/xpm-local.sh` a `usr/opt/xpm` si existe (no copia `xpm-net.sh` ni `xpm-aur.sh`, que inyectan sus smokes), crea el cpio y verifica el resultado (incluidos `bin/fsat`, `bin/xattrflock`, `bin/mknod`, `bin/net`, `bin/tcp`, `bin/tcp-server`, `bin/drm`, `bin/input`, `bin/compositor` cuando hay rlib, el intérprete de `pthread.elf` y el bundle xpm cuando se copió). Si falta cargo o el rlib, avisa y omite solo el compositor. |
 | `build/hello.elf` | Salida generada: ELF64 estático del fixture. |
 | `build/shell.elf` | Salida generada: ELF64 estático de la shell. |
 | `build/echo.elf` | Salida generada: ELF64 estático de `/bin/echo`. |
@@ -252,11 +261,17 @@ con C y glibc, deliberada para el Bloque 7.
 ## Build
 
 ```bash
-cd <workspace>/repos/tests/userland
-bash build.sh
+cd <workspace>
+KAVRION_ABI=linux bash repos/tests/userland/build.sh
+# o, equivalente:
+KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh
 ```
 
-El script:
+`build.sh` está gateado: sin `KAVRION_ABI=linux` ni
+`KAVRION_BUILD_LINUX_FIXTURES=1` termina con rc=2 y muestra las instrucciones
+anteriores sin compilar ni empaquetar; el camino nativo no compila fixtures
+Linux. Con el gate activo (también desde `cd <workspace>/repos/tests/userland`
+como `KAVRION_ABI=linux bash build.sh`) el script:
 
 1. Hace `source ../../../scripts/env.sh` si existe; si no,
    antepone `$HOME/.cargo/bin` al `PATH`. Usa `$HOME/.cargo/bin/rustc` si está
@@ -270,19 +285,19 @@ El script:
            -C strip=symbols \
            -C link-arg=-nostdlib -C link-arg=-Tuser.ld \
            -C link-arg=--build-id=none \
-           -o build/$program.elf $program.rs
+           -o build/$program.elf linux/$program.rs
    done
    ```
 
    (si encuentra `rust-lld` en el sysroot lo usa como linker; si no, deja el
    driver por defecto de `rustc`). Después compila `kernel-gfx` como rlib con
    `cargo build -p kernel-gfx --target x86_64-unknown-none --release --offline`
-   y enlaza `compositor.rs` con `--extern kernel_gfx=<rlib>`,
+   y enlaza `linux/compositor.rs` con `--extern kernel_gfx=<rlib>`,
    `-L dependency=<target>/release/deps`, `-C code-model=large` y
    `-C link-arg=-Tuser-compositor.ld`. Si cargo o el rlib faltan, imprime
    `compositor: fixture omitido (kernel-gfx rlib no disponible)` y continúa.
 3. Si existen `gcc`/`cc` y `cache/rootfs`, compila el fixture C con
-   `gcc -O2 -pthread -o build/pthread.elf pthread.c` (enlazado dinámico
+   `gcc -O2 -pthread -o build/pthread.elf linux/pthread.c` (enlazado dinámico
    normal, sin `-static`), lo copia a `build/initramfs-root/usr/bin/pthread` y
    falla si el ELF no es `ET_DYN`/`ET_EXEC`, si su interpreter no es
    `/lib64/ld-linux-x86-64.so.2` o si no tiene `NEEDED libc.so.6`. Sin

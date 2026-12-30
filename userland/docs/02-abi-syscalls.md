@@ -2,11 +2,13 @@
 
 [← Índice](../README.md) · [Anterior: contenido y build](01-contenido-y-build.md) · [Siguiente: shell y fixtures →](03-shell-y-fixtures.md)
 
+Los fuentes de los fixtures (`shell.rs`, `hello.rs`, `net.rs`, etc.) viven en `linux/`; el build Linux explícito se ejecuta con `KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o `KAVRION_BUILD_LINUX_FIXTURES=1`), porque `build.sh` por defecto sale con rc=2.
+
 ## ABI de syscalls
 
 El fixture usa dos entradas distintas, a propósito.
 
-### `shell.rs` (init): `syscall` nativo x86_64
+### `linux/shell.rs` (init): `syscall` nativo x86_64
 
 Usa la instrucción `syscall` con la ABI Linux x86_64:
 

@@ -17,20 +17,28 @@ cargo clippy -p kernel --target x86_64-unknown-uefi --features uefi \
 cargo test --workspace --offline
 bash repos/packaging/tests/run.sh
 
+KAVRION_ABI=linux bash repos/tests/userland/build.sh
 cargo xtask image
-bash repos/tests/userland/build.sh
 ```
 
 `cargo test --workspace --offline` ejecuta la suite de host de todos los crates.
-Validación local de referencia (2026-12-29, extracción de semántica Linux
-residual y KNA-1 ampliada): `cargo test --workspace --offline --no-fail-fast --
---test-threads=1` = **3006 passed, 0 failed, 1 ignored**; `cargo fmt --check`,
-clippy host/bare-metal/UEFI, `cargo xtask uefi --release --offline`, UEFI
-native-only `--features uefi` y `repos/packaging/tests/run.sh` OK; `mkxiso` no
-se re-ejecutó tras la última oleada (785/786 previo, caso 629 preexistente); no
-se ejecutaron smokes QEMU/libvirt/E2E, builds de ISO ni
-`xpm`/`xpkg`/`xpm-aur`. Los cambios están commiteados y mergeados a
-`main`/`dev`; el árbol de trabajo está limpio.
+Validación local de referencia (2026-12-29, extracción/neutralización de
+semántica Linux residual en core/services/net/fs/gfx/drivers/fd y guard):
+`cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
+**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
+`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
+`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
+`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
+84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+`kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
+`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest); `cargo
+fmt --check`, clippy host/bare-metal/UEFI y builds release native-only/UEFI OK;
+`repos/packaging/tests/run.sh` OK. `repos/tests/userland/build.sh` está
+gateado: por defecto sale rc=2 con instrucciones; el build Linux explícito usa
+`KAVRION_ABI=linux` (o `KAVRION_BUILD_LINUX_FIXTURES=1`). No se ejecutaron
+smokes QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` ni
+`xpm`/`xpkg`/`xpm-aur`; la última pasada histórica de `mkxiso` fue 785/786
+(caso 629 preexistente). La pasada actual está commiteada y pusheada a `dev` (sin merge a `main`).
 
 En la validación histórica del 2026-12-20 pasaron
 `scripts/ci-release-matrix.sh` (16 PASS / 0 FAIL / 7 SKIP), `cargo fmt --check`,
@@ -41,18 +49,21 @@ externo `xpm-aur`.
 `kernel-tests` no tiene tests de host propios; el recuento de tests cambia con
 cada bloque y no es un contrato de este repo.
 `cargo xtask image` construye el PE UEFI y el initramfs, y copia el resultado a
-`esp/`. Si `userland/build/initramfs.cpio` no existe, lo genera antes de
-empaquetar.
+`esp/`. Para generar el initramfs Linux hace falta ejecutar antes el build
+explícito `KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+`KAVRION_BUILD_LINUX_FIXTURES=1`); el script por defecto sale con rc=2 sin
+compilar ni empaquetar.
 
-`userland/build.sh` compila los fixtures Rust con `rustc` y el target
-`x86_64-unknown-none`, compila `pthread.c` con `gcc`/`cc -O2 -pthread` cuando
-existen compilador y `cache/rootfs`, copia la closure dinámica mínima de esa
-cache y verifica el `newc` resultante. Si existe `cache/xpm/xpm-local`, copia
-el binario `xpm`, sus bibliotecas y el paquete `.xp` a `/usr/opt/xpm`, junto
-con el script versionado `userland/xpm-local.sh`; sin esa cache el cpio sigue
-siendo válido y la matriz omite el smoke `xpm`. Los fixtures opcionales no se
-versionan: busybox se deja en `userland/build/busybox` y `pthread.elf` se
-genera en el mismo directorio.
+`userland/build.sh` compila `userland/linux/*.rs` con `rustc` y el target
+`x86_64-unknown-none`, compila `userland/linux/pthread.c` con
+`gcc`/`cc -O2 -pthread` cuando existen compilador y `cache/rootfs`, copia la
+closure dinámica mínima de esa cache y verifica el `newc` resultante. Si existe
+`cache/xpm/xpm-local`, copia el binario `xpm`, sus bibliotecas y el paquete
+`.xp` a `/usr/opt/xpm`, junto con el script versionado
+`userland/linux/xpm-local.sh` (hay enlaces simbólicos en `userland/` para
+compatibilidad); sin esa cache el cpio sigue siendo válido y la matriz omite el
+smoke `xpm`. Los fixtures opcionales no se versionan: busybox se deja en
+`userland/build/busybox` y `pthread.elf` se genera en el mismo directorio.
 
 No ejecutes `cargo test -p kernel-tests`: el repo no es un crate. Sus pruebas
 son los smokes de `qemu/` y la matriz.
@@ -201,7 +212,7 @@ Mantenimiento del índice:
   el portal [`docs/README.md`](../README.md) y la tabla de páginas de dominio de [portal y estructura](01-portal-y-estructura.md) §1.
 - Al cambiar un fixture o la closure dinámica, actualiza `userland/README.md` y
   la columna «Requiere además». El bundle `cache/xpm/xpm-local`,
-  `userland/xpm-local.sh` y `userland/xpm-net.sh` se documentan en
+  `userland/linux/xpm-local.sh` y `userland/linux/xpm-net.sh` se documentan en
   `userland/README.md` (y sus subpáginas en `userland/docs/`) y en [inventario y matriz](03-inventario-y-matriz.md) §3; el layout de `/persist` y su
   verificación en el host, en
   `tecnica/03-smokes/03-almacenamiento-y-red/04-9p-xpm-y-persistencia.md`.

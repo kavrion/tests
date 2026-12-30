@@ -37,7 +37,9 @@ El caso de compatibilidad se cubre con la ESP normal y `INITRD_MODE=file`, que
 exige `initrd: embedded none`, `initrd: file size=<n>` y
 `kernel: initrd len=<n>`.
 
-**Comando.**
+**Comando.** El `initramfs.cpio` se genera antes con el build Linux explícito
+(`KAVRION_ABI=linux bash repos/tests/userland/build.sh` o
+`KAVRION_BUILD_LINUX_FIXTURES=1`; por defecto `build.sh` sale rc=2).
 
 ```bash
 ./build-kbi.sh ../esp/EFI/BOOT/BOOTX64.EFI \
@@ -373,7 +375,7 @@ termina QEMU y borra el tmpfile de variables OVMF; el éxito se anuncia como
 
 **Qué valida.** La semántica de F2.1 sin PTY; se ejecuta por defecto con
 `JOB=1`, tras el mknod. Espera `kernel> `, envía `job` y exige `job: ok`,
-`job: status=0` y el prompt siguiente. El builtin `job` de `userland/shell.rs`
+`job: status=0` y el prompt siguiente. El builtin `job` de `userland/linux/shell.rs`
 hace `fork` + `execve(59, "/bin/job", ["job", NULL])`; el fixture crea un hijo
 que gira en ring 3, lo pone en su propio grupo con `setpgid(109)`, lo para con
 `kill(-pid, SIGSTOP)` y espera con `wait4(WNOHANG|WUNTRACED)` un estado `0x7f`
@@ -412,7 +414,7 @@ o ncursesw. Reporta `ptyjob: fail <step>` con mensajes específicos para
 **Qué valida.** El test e2e del Bloque 3 de F2 (`PT_INTERP`, `ET_DYN`, auxv y
 `ld.so`); se ejecuta por defecto con `DYN=1`. Espera `kernel> `, envía `dyn` y
 exige `hello dynamic` y `dyn: status=0` (en cualquier orden) más el prompt
-siguiente. El builtin `dyn` de `userland/shell.rs` hace `fork` +
+siguiente. El builtin `dyn` de `userland/linux/shell.rs` hace `fork` +
 `execve(59, "/usr/bin/hello-dyn", argv, NULL)`; el fixture es un `ET_DYN`
 dinámico con `PT_INTERP = /lib64/ld-linux-x86-64.so.2`, imprime
 `hello dynamic\n` y sale con 0, y el padre cosecha con `wait4(WNOHANG)` +
@@ -439,7 +441,7 @@ integrado: falla con `ENOEXEC`, `ENOENT` o marcadores ausentes.
 **Qué valida.** El test e2e del Bloque 4 de F2 y se ejecuta por defecto con
 `BASH=1`, después del dyn. Espera `kernel> `, envía `bash` y exige `bash-ok`,
 `pipe-ok` y `bash: status=0` (en cualquier orden) más el prompt siguiente. El
-builtin `bash` de `userland/shell.rs` hace `fork` +
+builtin `bash` de `userland/linux/shell.rs` hace `fork` +
 `execve(59, "/usr/bin/bash", argv, NULL)` con argv fijo
 `["bash", "-c", "echo bash-ok; echo pipe-ok | cat; ls /usr | head -n 1", NULL]`;
 bash es un binario dinámico de Arch que necesita `ld.so`, `libc`, readline y
@@ -473,8 +475,8 @@ entorno del comando (`BASH=0 bash repos/tests/qemu/matrix-smoke.sh`).
 **Qué valida.** El test e2e del Bloque 6 de F2 y se ejecuta por defecto con
 `PTY=1`, después del bash. Espera `kernel> `, envía `pty` y exige `pty-ok`,
 `pty: ok` y `pty: status=0` (en cualquier orden) más el prompt siguiente. El
-builtin `pty` de `userland/shell.rs` hace `fork` +
-`execve(59, "/bin/pty", ["pty", NULL])`; el fixture `userland/pty.rs` abre
+builtin `pty` de `userland/linux/shell.rs` hace `fork` +
+`execve(59, "/bin/pty", ["pty", NULL])`; el fixture `userland/linux/pty.rs` abre
 `/dev/ptmx` con `O_RDWR`, desbloquea el esclavo con `ioctl(TIOCSPTLCK)` y
 obtiene `N` con `ioctl(TIOCGPTN)`, construye `/dev/pts/<N>` en un buffer fijo y
 abre el esclavo. El hijo hace `setsid`, `ioctl(slave, TIOCSCTTY, 0)`,
@@ -514,8 +516,8 @@ marcadores `pty: fail` anteriores.
 `PTHREAD=1`, después del ptyjob. Espera `kernel> `, envía `pthread` y exige
 `pthread: join ok`, `pthread: cond ok`, `pthread: ok` y `pthread: status=0` (en
 cualquier orden) más el prompt siguiente. El builtin `pthread` de
-`userland/shell.rs` hace `fork` + `execve(59, "/usr/bin/pthread", ["pthread",
-NULL])`; el fixture `userland/pthread.c` se compila con `gcc`/`cc -O2 -pthread`
+`userland/linux/shell.rs` hace `fork` + `execve(59, "/usr/bin/pthread", ["pthread",
+NULL])`; el fixture `userland/linux/pthread.c` se compila con `gcc`/`cc -O2 -pthread`
 (dinámico glibc, interpreter `/lib64/ld-linux-x86-64.so.2`, `NEEDED libc.so.6`),
 crea dos hilos que incrementan un contador con mutex 10000 veces cada uno y los
 une (comprobando 20000), y valida una condición con `pthread_cond_wait`/

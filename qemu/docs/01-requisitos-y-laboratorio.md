@@ -11,7 +11,13 @@
   - Debian/Ubuntu: exporta `OVMF_CODE` y `OVMF_VARS` si están en otra ruta.
 - Una ESP preparada con `EFI/BOOT/BOOTX64.EFI` e `initramfs.cpio`, o solo con
   el KBI (`BOOTX64.EFI` con la sección `.kavrion`); `cargo xtask image` genera
-  la ESP normal en `esp/` y `build-kbi.sh` construye el KBI.
+  la ESP normal en `esp/` y `build-kbi.sh` construye el KBI. Los fixtures
+  Linux fuente viven en `repos/tests/userland/linux/` y `build.sh` está
+  gateado: por defecto sale rc=2 sin compilar ni empaquetar; para generar
+  `initramfs.cpio` y `build/compositor.elf` hay que ejecutar
+  `KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
+  `KAVRION_BUILD_LINUX_FIXTURES=1 bash repos/tests/userland/build.sh`). Los
+  scripts de la raíz de `userland/` son enlaces simbólicos a `linux/`.
 - `qemu-img` y una ISO live para `ps2-tui-smoke.py` (prueba el teclado PS/2/VGA sobre el TUI de `xinstall`; por defecto usa la última ISO bajo `out/`).
 - `python3` para los smokes interactivos, kmod KMA, fbcon, drm, gpu, compositor, virtio, ext4, nvme, partition,
   overlay, ash, signal, poll, preempt, fpu, high, filemap, fsmeta, fsat, xattrflock,
@@ -35,7 +41,7 @@
   fixture o `python3`.
 - `cache/xpm/xpm-local` (fixture externo del workspace) para `xpm-smoke.py` y
   `xpm-net-smoke.py`: aporta `bin/xpm`, las bibliotecas de `lib/` y el paquete
-  `share/*.xp`; los scripts `userland/xpm-local.sh` y `userland/xpm-net.sh` sí
+  `share/*.xp`; los scripts `userland/linux/xpm-local.sh` y `userland/linux/xpm-net.sh` sí
   están versionados. `build.sh` copia el bundle y `xpm-local.sh` a
   `/usr/opt/xpm`; `xpm-net.sh` lo inyecta su smoke en una copia temporal del
   initramfs. Ambos smokes ejecutan `bb sh`, así que necesitan busybox. Si el
@@ -70,9 +76,11 @@
   pequeño contra OpenSSL (`-lssl -lcrypto`) y se inyecta con su closure `ldd`.
   Sin cliente hermético (ni toolchain/headers de OpenSSL) el smoke se omite con
   el motivo. El puerto 45681 debe estar libre.
-- `gcc` o `cc` (opcional) para compilar el fixture C `userland/pthread.c` con
+- `gcc` o `cc` (opcional) para compilar el fixture C `userland/linux/pthread.c` con
   `-O2 -pthread`; sin compilador, `build.sh` lo omite con el aviso
-  `pthread: fixture omitido (sin gcc)` y la matriz omite el paso pthread.
+  `pthread: fixture omitido (sin gcc)` y la matriz omite el paso pthread. El
+  build debe ejecutarse con el gate Linux explícito
+  (`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`).
 - `cache/rootfs` (fixture del workspace, fuera de este repo) para que el cpio
   incluya `usr/bin/hello-dyn`, la closure de bash/coreutils y las bibliotecas
   del `CpioFs`; si no existe, `build.sh` genera el initramfs sin esa closure y
@@ -223,7 +231,8 @@ cae al fichero externo. Con la VMA explícita, el PE sigue siendo
 `Subsystem = EFI application` y `objdump -h` muestra `.kavrion` con
 `CONTENTS, ALLOC, LOAD, READONLY, DATA`.
 
-Prueba de arranque con una ESP que solo lleva el KBI:
+Prueba de arranque con una ESP que solo lleva el KBI (el `initramfs.cpio`
+debe haberse generado antes con el build Linux explícito):
 
 ```bash
 ./build-kbi.sh ../esp/EFI/BOOT/BOOTX64.EFI \

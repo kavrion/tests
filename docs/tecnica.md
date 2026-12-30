@@ -37,6 +37,8 @@ lectura. La versión y el estado detallado viven en
   `tecnica/03-smokes/` (o en `tecnica/03-smokes/03-almacenamiento-y-red/`),
   `04`, `qemu/README.md` y `qemu/docs/`, `docs/guia/03-inventario-y-matriz.md`
   §3, `docs/estructura.md`, `docs/matriz-y-variables.md` y
-  `userland/README.md`/`userland/docs/` si trae fixture. Los smokes de
+  `userland/README.md`/`userland/docs/` si trae fixture; los fuentes Linux
+  viven en `userland/linux/` y `userland/build.sh` requiere gate explícito
+  (`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`). Los smokes de
   laboratorio/seguridad/sandbox (`mesa`, `wayland`, `secureboot`, `tpm`,
   `sandbox`) aún no están cableados en `matrix-smoke.sh`.

@@ -77,7 +77,7 @@ offline y el screenshot; no hay CI remoto.
 | Validar el overlay persistente `/persist` (F3.4) | [`tecnica/03-smokes/03-almacenamiento-y-red/04-9p-xpm-y-persistencia.md`](../tecnica/03-smokes/03-almacenamiento-y-red/04-9p-xpm-y-persistencia.md) §29 y `qemu/README.md`. | `qemu/persist-smoke.py` | `python3 repos/tests/qemu/persist-smoke.py esp` |
 | Añadir un smoke | `estructura.md` §3 y `qemu/README.md`. | `qemu/matrix-smoke.sh` y `ci/README.md` | `SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh` |
 | Depurar un fallo en QEMU/TCG | `qemu/README.md` (requisitos) y [inventario y matriz](03-inventario-y-matriz.md) §4. | Log en `target/kernel-tests/` | `SERIAL_LOG=serial.log ACCEL=tcg TIMEOUT=90 python3 repos/tests/qemu/<smoke>.py esp` |
-| Preparar la closure dinámica | [`userland/README.md`](../../userland/README.md), sección Build en [`userland/docs/01-contenido-y-build.md`](../../userland/docs/01-contenido-y-build.md). | `userland/build.sh` | `bash repos/tests/userland/build.sh` y `cargo xtask image` |
+| Preparar la closure dinámica | [`userland/README.md`](../../userland/README.md), sección Build en [`userland/docs/01-contenido-y-build.md`](../../userland/docs/01-contenido-y-build.md). | `userland/build.sh` | `KAVRION_ABI=linux bash repos/tests/userland/build.sh` y `cargo xtask image` |
 | Cambiar la matriz o CI | `ci/README.md` y `estructura.md` §3. | `qemu/matrix-smoke.sh`, `ci/github-actions.yml` | `SCREENSHOT=0 bash repos/tests/qemu/matrix-smoke.sh` |
 
 Para depurar TCG, revisa primero `esp/EFI/BOOT/BOOTX64.EFI`, las rutas de OVMF y

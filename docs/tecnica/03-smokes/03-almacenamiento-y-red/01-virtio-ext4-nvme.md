@@ -75,7 +75,9 @@ exacto de `/hello.txt`, `/renamed.txt`, `/hard` y `/newdir/child.txt`, que
 
 **Requisitos y limpieza.** Si falta `mkfs.ext4`, imprime
 `ext4-rw-smoke: skipped (mkfs.ext4 not found...)` y sale con 0. Si falta
-`userland/build/ext4rw.elf`, ejecuta `userland/build.sh`; si el
+`userland/build/ext4rw.elf`, intenta ejecutar `userland/build.sh` (que está
+gateado: por defecto sale rc=2, por lo que el rebuild requiere
+`KAVRION_ABI=linux` o `KAVRION_BUILD_LINUX_FIXTURES=1`); si el
 `initramfs.cpio` de userland es más nuevo que el de la ESP, lo copia antes de
 arrancar. Limpia siempre imagen, árbol temporal y variables OVMF. Acepta
 `SERIAL_LOG`, `ACCEL` y `TIMEOUT` (90 s en la ejecución recomendada).
