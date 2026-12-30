@@ -4,8 +4,8 @@
 
 ## 2. Estado actual
 
-Estado del árbol: la pasada actual de extracción/neutralización (2026-12-29)
-está commiteada y pusheada a `dev` (sin merge a `main`); los cortes anteriores se
+Estado del árbol: la pasada actual de extracción/neutralización (2026-12-30)
+está commiteada y pusheada a `dev` (mergeado a `main` mediante PR); los cortes anteriores se
 conservan como referencia histórica.
 
 Corte de diciembre de 2026. La matriz está pensada para ejecutarse en TCG y,
@@ -21,29 +21,24 @@ No hay CI remoto: todas las pruebas y verificaciones se ejecutan en local; los
 workflows del workspace solo pueden ser `workflow_dispatch` manuales y no se
 depende de ellos.
 
-Validación local de referencia (2026-12-29, extracción/neutralización de
-semántica Linux residual en core/services/net/fs/gfx/drivers/fd y guard):
+Validación local de referencia (2026-12-30, cierre A–E, extracción Linux completada y validación real):
 `cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
-**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
-`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
-`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
-`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
-84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+**3251 passed, 0 failed, 7 ignored** (`kavrion-abi` 37, `abi-native` 3,
+`abi-linux` 880 = 60 contrato + 820 adaptador y 60 standalone, `kernel-boot` 3,
+`kernel-core` 252 lib + 29 de arquitectura, `kernel-services` 773,
+`kernel-fs` 289, `kernel-net` 169 = 82 unit + 87 integración, `kernel-gfx` 91 = 65 unit + 26 integración, `kernel-drivers` 406, `kernel-libs` 62,
 `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
-`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest); `cargo
+`libs/ext4-ro` 120, `libs/free-list-alloc` 15, `kma` 88 + 1 doctest); `cargo
 fmt --check`, clippy host/bare-metal/UEFI y builds release native-only/UEFI
 (`--features uefi,abi-linux`) OK; `repos/packaging/tests/run.sh` OK. Los
 fixtures Linux fuente viven en `userland/linux/` y `userland/build.sh` está
 gateado: por defecto sale rc=2; usar
 `KAVRION_ABI=linux bash repos/tests/userland/build.sh` (o
 `KAVRION_BUILD_LINUX_FIXTURES=1`). El compositor ya define su uAPI DRM Linux
-local y compila en el build Linux explícito. No se ejecutaron smokes
-QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` ni
-`xpm`/`xpkg`/`xpm-aur`; última pasada histórica de `mkxiso`: 785/786 (caso 629
-preexistente). Deuda residual: modelo POSIX de sesión/tty/fork en services, DAC
+local y compila en el build Linux explícito. En el cierre 2026-12-30 se ejecutaron smokes QEMU/libvirt/E2E y el doble build ISO `final5`/`final6` reproducible (ver HANDOFF). Deuda residual: modelo POSIX de sesión/tty/fork en services, DAC
 chmod/chown en `services/vfs/permissions.rs`, nombres de opciones tmpfs en
 `services/fd/mount.rs`, rutas/sysfs DRM en services, `ping_group_range` en
-services, UTS names/comments, catálogo devfs de test-support, `signed=false`,
+`abi-linux/src/dispatch/net/ping_group_range.rs`, UTS names/comments, catálogo devfs de test-support, `signed=false`,
 `TASK_SPAWN` reservado, timers/yield KNA, userland ring 3 nativo, ARM/microkernel
 y release firmado/hardware.
 

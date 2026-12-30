@@ -142,16 +142,15 @@ es F5 (hardware real/SMP); builds en chroot y virtio-fs quedan en F6; el flujo
 AUR real se validó en el E2E del instalador online (sin smoke QEMU AUR
 dedicado; la integración del helper se prueba en `xpm-aur`).
 
-## Validación local de referencia (2026-12-29)
+## Validación local de referencia (2026-12-30)
 
 `cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
-**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
-`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
-`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
-`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
-84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+**3251 passed, 0 failed, 7 ignored** (`kavrion-abi` 37, `abi-native` 3,
+`abi-linux` 880 = 60 contrato + 820 adaptador y 60 standalone, `kernel-boot` 3,
+`kernel-core` 252 lib + 29 de arquitectura, `kernel-services` 773,
+`kernel-fs` 289, `kernel-net` 169 = 82 unit + 87 integración, `kernel-gfx` 91 = 65 unit + 26 integración, `kernel-drivers` 406, `kernel-libs` 62,
 `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
-`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest);
+`libs/ext4-ro` 120, `libs/free-list-alloc` 15, `kma` 88 + 1 doctest);
 `cargo fmt --check`, clippy host/bare-metal/UEFI y builds release
 native-only/UEFI OK; `repos/packaging/tests/run.sh` OK. `userland/build.sh`
 está gateado: por defecto sale rc=2; el build Linux explícito usa
@@ -159,7 +158,7 @@ está gateado: por defecto sale rc=2; el build Linux explícito usa
 en `userland/linux/` y compositor compilado en ese build. No se ejecutaron
 smokes QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` (última pasada
 previa 785/786, caso 629 preexistente) ni `xpm`/`xpkg`/`xpm-aur`. La pasada
-actual está commiteada y pusheada a `dev` (sin merge a `main`).
+actual está commiteada y pusheada a `dev` (mergeado a `main` mediante PR).
 
 ## Validación histórica (2026-12-20)
 

@@ -6,7 +6,7 @@ e2e y laboratorio de hardware. No es un crate del workspace: se ejecuta con
 scripts de `qemu/` y `python3`.
 
 Estado del árbol: la pasada actual de extracción/neutralización de semántica
-Linux (2026-12-29) está commiteada y pusheada a `dev` (sin merge a `main`); los cortes
+Linux (2026-12-30) está commiteada y pusheada a `dev` (mergeado a `main` mediante PR); los cortes
 anteriores se conservan como referencia histórica.
 
 **Estado:** F0 completo; aceptación F1; F2.1 cerrado; Bloques 3, 4, 6 y 7
@@ -24,16 +24,14 @@ no usan Internet ni DNS externo. La identidad visible es X + kernel Kavrion
 `/etc/issue` `X (Kavrion)`, `/proc/version` `Kavrion version 0.1.0-kavrion
 (Kavrion) #1 Kavrion 0.1.0`, `uname -s` `Linux` por ABI).
 
-Validación local de referencia (2026-12-29, extracción/neutralización de
-semántica Linux residual en core/services/net/fs/gfx/drivers/fd y guard):
+Validación local de referencia (2026-12-30, cierre A–E, extracción Linux completada y validación real):
 `cargo test --workspace --offline --no-fail-fast -- --test-threads=1` =
-**3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33, `abi-native` 3,
-`abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone, `kernel-boot` 3,
-`kernel-core` 231 lib + 25 de arquitectura, `kernel-services` 703,
-`kernel-fs` 285, `kernel-net` 168 = 82 unit + 86 integración, `kernel-gfx`
-84 = 59 unit + 25 integración, `kernel-drivers` 404, `kernel-libs` 61,
+**3251 passed, 0 failed, 7 ignored** (`kavrion-abi` 37, `abi-native` 3,
+`abi-linux` 880 = 60 contrato + 820 adaptador y 60 standalone, `kernel-boot` 3,
+`kernel-core` 252 lib + 29 de arquitectura, `kernel-services` 773,
+`kernel-fs` 289, `kernel-net` 169 = 82 unit + 87 integración, `kernel-gfx` 91 = 65 unit + 26 integración, `kernel-drivers` 406, `kernel-libs` 62,
 `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default y 5 con `abi-linux`,
-`libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma` 88 + 1 doctest). Pasaron
+`libs/ext4-ro` 120, `libs/free-list-alloc` 15, `kma` 88 + 1 doctest). Pasaron
 `cargo fmt --check`, clippy host/bare-metal/UEFI, los builds release
 native-only y UEFI (`--features uefi,abi-linux`), `cargo tree -p kernel`
 (default sin `abi-linux`; con feature lo incluye), `repos/packaging/tests/run.sh`
@@ -52,7 +50,7 @@ ejecutaron smokes QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso` ni
 modelo POSIX de sesión/tty/fork en services, DAC chmod/chown en
 `services/vfs/permissions.rs`, nombres de opciones tmpfs en
 `services/fd/mount.rs`, rutas/sysfs DRM en services, `ping_group_range` en
-services, UTS names/comments, catálogo devfs de test-support, `signed=false` en
+`abi-linux/src/dispatch/net/ping_group_range.rs`, UTS names/comments, catálogo devfs de test-support, `signed=false` en
 `abi-linux.toml`, `TASK_SPAWN` reservado, timers/yield KNA, userland ring 3
 nativo, ARM/microkernel y release firmado/hardware.
 

@@ -29,16 +29,16 @@ local de la matriz de release es `scripts/ci-release-matrix.sh`.
 Criterio de merge local: fmt + clippy host+UEFI + host + packaging +
 uefi-offline + smokes/matriz aplicables + screenshot + ABI del nivel actual.
 
-## 1bis. Validación local de referencia (2026-12-29)
+## 1bis. Validación local de referencia (2026-12-30)
 
 - **Host:** `cargo test --workspace --offline --no-fail-fast --
-  --test-threads=1` = **3067 passed, 0 failed, 1 ignored** (`kavrion-abi` 33,
-  `abi-native` 3, `abi-linux` 811 = 50 contrato + 761 adaptador y 50 standalone,
-  `kernel-boot` 3, `kernel-core` 231 lib + 25 de arquitectura,
-  `kernel-services` 703, `kernel-fs` 285, `kernel-net` 168 = 82 unit + 86
-  integración, `kernel-gfx` 84 = 59 unit + 25 integración, `kernel-drivers`
-  404, `kernel-libs` 61, `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default
-  y 5 con `abi-linux`, `libs/ext4-ro` 120, `libs/free-list-alloc` 14, `kma`
+  --test-threads=1` = **3251 passed, 0 failed, 7 ignored** (`kavrion-abi` 37,
+  `abi-native` 3, `abi-linux` 880 = 60 contrato + 820 adaptador y 60 standalone,
+  `kernel-boot` 3, `kernel-core` 252 lib + 29 de arquitectura,
+  `kernel-services` 773, `kernel-fs` 289, `kernel-net` 169 = 82 unit + 87
+  integración, `kernel-gfx` 91 = 65 unit + 26 integración, `kernel-drivers`
+  406, `kernel-libs` 62, `kernel-user` 22, `kernel-tools` 6, `kernel` 5 default
+  y 5 con `abi-linux`, `libs/ext4-ro` 120, `libs/free-list-alloc` 15, `kma`
   88 + 1 doctest); `cargo fmt --check`, clippy host/bare-metal/UEFI, builds
   release native-only y UEFI (`--features uefi,abi-linux`), `cargo tree -p
   kernel` (default sin `abi-linux`; con feature lo incluye) y
@@ -53,7 +53,7 @@ uefi-offline + smokes/matriz aplicables + screenshot + ABI del nivel actual.
 - **No re-ejecutado tras la oleada:** smokes QEMU/libvirt/E2E, builds de ISO,
   `xtask image`, `mkxiso` (última ejecución previa 785/786, caso 629
   preexistente) y `xpm`/`xpkg`/`xpm-aur`.
-- **Estado del árbol:** la pasada actual está commiteada y pusheada a `dev` (sin merge a `main`); los cortes anteriores son referencia histórica.
+- **Estado del árbol:** la pasada actual está commiteada y pusheada a `dev` (mergeado a `main` mediante PR); los cortes anteriores son referencia histórica.
 
 ### Validación histórica (2026-12-20)
 
