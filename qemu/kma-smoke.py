@@ -172,7 +172,7 @@ def main(argv):
             "-machine",
             "q35",
             "-m",
-            "2G",
+            os.environ.get("MEMORY", "8G"),
             "-smp",
             str(cpus),
             "-accel",

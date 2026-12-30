@@ -406,7 +406,7 @@ def main(argv: list[str]) -> int:
                 "-machine",
                 "q35",
                 "-m",
-                "2G",
+                os.environ.get("MEMORY", "8G"),
                 "-smp",
                 "1",
                 "-accel",

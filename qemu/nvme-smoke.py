@@ -330,7 +330,7 @@ def run_smoke(
             "-machine",
             "q35",
             "-m",
-            "2G",
+            os.environ.get("MEMORY", "8G"),
             "-smp",
             "1",
             "-accel",

@@ -19,6 +19,7 @@ OVMF_CODE="${OVMF_CODE:-/usr/share/edk2/x64/OVMF_CODE.4m.fd}"
 OVMF_VARS="${OVMF_VARS:-/usr/share/edk2/x64/OVMF_VARS.4m.fd}"
 OVMF_VARS_TMP="${OVMF_VARS_TMP:-/tmp/kernel-ovmf-vars.fd}"
 TIMEOUT="${TIMEOUT:-60}"
+MEMORY="${MEMORY:-8G}"
 CPUS="${CPUS:-1}"
 ACCEL="${ACCEL:-tcg}"
 SERIAL_LOG="${SERIAL_LOG:-/tmp/kernel-boot-smoke.log}"
@@ -39,7 +40,7 @@ cp "$OVMF_VARS" "$OVMF_VARS_TMP"
 : > "$SERIAL_LOG"
 set +e
 timeout "$TIMEOUT" "$QEMU" \
-  -machine q35 -m 2G -smp "$CPUS" -accel "$ACCEL" \
+  -machine q35 -m "$MEMORY" -smp "$CPUS" -accel "$ACCEL" \
   -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
   -drive if=pflash,format=raw,file="$OVMF_VARS_TMP" \
   -drive format=raw,file="$drive" \
